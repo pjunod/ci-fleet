@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- A LaunchAgent of the user who holds the upload receipts, not a daemon (docs/OPERATIONS.md). HOME is that user's. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>tv.plurx.ci-fleet-releases</string>
+  <key>ProgramArguments</key><array>
+    <string>HOME/.local/lib/ci-fleet-releases/CI Fleet Releases.app/Contents/MacOS/ci-fleet-releases</string>
+  </array>
+  <key>EnvironmentVariables</key><dict>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>60</integer>
+  <!-- Not Background, and not niced: the builds it reports on run on this Mac and would starve it. -->
+  <key>ProcessType</key><string>Standard</string>
+</dict>
+</plist>

@@ -1,0 +1,21 @@
+[Unit]
+Description=ci-fleet access sync: apply this host's brokered SSH grants without the agent (docs/OPERATIONS.md)
+Documentation=https://github.com/pjunod/ci-fleet/src/branch/main/docs/OPERATIONS.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Root: it writes the root-owned principals and shared_keys files sshd reads. It never builds the agent or its
+# guarded owner, so a stopped or crash-looping agent does not stop grants being installed and revoked.
+ExecStart=/usr/bin/python3 -B /opt/ci-fleet/ci-fleet-agent --config /etc/ci-fleet/agent.json --access-sync
+# It reads and writes access.json (under access.lock) in the agent's state directory, /var/lib/ci-fleet-agent:
+# the one wanted state both apply. That directory is the agent unit's StateDirectory=, not claimed here too
+# (no two units share one; docs/INSTALL.md, "State directories"); running as root, the sync makes it if it is missing.
+# A fresh python3 -B compiles its modules each run and checks sshd -T once per managed user before applying
+# (enforce stays held without a verified break-glass key), so it gets room to finish well inside the timeout.
+TimeoutStartSec=60
+CPUQuota=25%
+MemoryMax=64M
+Nice=10
+IOSchedulingClass=idle

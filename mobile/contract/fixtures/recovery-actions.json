@@ -1,0 +1,298 @@
+{
+ "schema_version": 1,
+ "journal_watermark": 41,
+ "oldest_available_seq": 1,
+ "oldest_available_at": 1795867680,
+ "retention_generation": 0,
+ "pending_journal_events": 0,
+ "journal_complete": true,
+ "retention_days": 90,
+ "actions": [
+  {
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "incident_id": null,
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "actor": "sam",
+   "origin": "operator",
+   "action": "start_vm",
+   "transport": "guarded_v2",
+   "state": "owner_reported",
+   "version": 12,
+   "protection": "history_only",
+   "created_at": 1795875362,
+   "updated_at": 1795875476,
+   "target": {
+    "action": "start_vm",
+    "reason": "restore the store pool",
+    "repo": null,
+    "resource": {
+     "generation": "b3a81f05-6d2c-4e97-90a4-5c7e1d2f8b36",
+     "name": "api-store-01",
+     "uuid": "2d94e7b1-5a30-4c6f-8b12-9f0a3e6d7c48"
+    },
+    "resource_id": "c4a7f1e08b2d4936a5d0e7f31b9c6a28",
+    "target": "api-store-01"
+   },
+   "evidence": {
+    "claim_hash": "eba5aaa4c51e3f15885aec3b96e7cbf5a4605e779b6cb1651f5385d102b9cc0e",
+    "collector_generation": 1,
+    "command_hash": "353f4cc16c9d4ceb1789bcd5c3a68587deaaaa91c7a7ec3d45527475f56a76d2",
+    "disposition_id": "6661a415a87a3dfff160561ace0b575b",
+    "event_id": "22222222222222222222222222222222",
+    "execution": "completed",
+    "expires_at": 1795875370,
+    "reason": "started",
+    "receipt_hash": "74899966eb2209c99b5962b928617a37b22419289f30c6353abc74b508f3a1cf"
+   },
+   "verification": {
+    "consecutive": 0,
+    "current_evidence": "not_available",
+    "current_refusals": [],
+    "demand_since": null,
+    "last_checked_at": 1795875476,
+    "last_pair": null,
+    "level": "unverified",
+    "qualification_revision": "16c2d92d6c5e175d1d0141b0efe8b0f8507128aa1b93b1d6af4c2584e3de6ab2"
+   },
+   "resolution": {}
+  },
+  {
+   "action_id": "52c9b77861240d6e3be66fc8ce4055b0",
+   "incident_id": null,
+   "command_id": "52c9b7d63222069f",
+   "actor": "sam",
+   "origin": "operator",
+   "action": "drain",
+   "transport": "legacy_volatile",
+   "state": "agent_reported",
+   "version": 4,
+   "protection": "potentially_active",
+   "created_at": 1795875320,
+   "updated_at": 1795875329,
+   "target": {
+    "action": "drain",
+    "reason": "kernel update",
+    "repo": null,
+    "target": "runner 60"
+   },
+   "evidence": {
+    "collector_generation": 1,
+    "expires_at": 1795875380,
+    "offered_at": 1795875324,
+    "owner": "host2",
+    "owner_role": "host",
+    "queued_at": 1795875320,
+    "result_digest": "3277ea2b89bdc24239062117c7d50ae541fc7dac42e6e20e4d60d2a3cf55702a",
+    "target": "runner 60",
+    "uuid": "uuid-runner-60"
+   },
+   "verification": {
+    "level": "unverified"
+   },
+   "resolution": {}
+  },
+  {
+   "action_id": "3f9c12ab6ae2e12a945b3a5a89cad3eb",
+   "incident_id": null,
+   "command_id": null,
+   "actor": "sam",
+   "origin": "operator",
+   "action": "controller_request",
+   "transport": "coordination",
+   "state": "request_pending",
+   "version": 2,
+   "protection": "potentially_active",
+   "created_at": 1795875060,
+   "updated_at": 1795875060,
+   "target": {
+    "action": "controller_request",
+    "holder": {
+     "effort": "E-4E7F29B898",
+     "harness": "codex",
+     "login": "sam",
+     "session": "41b0e7d2-codex-thread"
+    },
+    "kind": "intent",
+    "purpose": "kernel update and reboot",
+    "request": "3f9c12ab37ef1c359b20631f8e78e7aa",
+    "target": [
+     "host:host2"
+    ]
+   },
+   "evidence": {
+    "collector_generation": 1,
+    "conflicts": [
+     "81d2f41fae4a5518983da98647fe161b"
+    ],
+    "expires_at": 1795918260,
+    "kind": "intent",
+    "request_id": "3f9c12ab37ef1c359b20631f8e78e7aa"
+   },
+   "verification": {
+    "level": "unverified"
+   },
+   "resolution": {}
+  },
+  {
+   "action_id": "30a037efd7376ab40fd539ac359d61d6",
+   "incident_id": null,
+   "command_id": null,
+   "actor": "sam",
+   "origin": "operator",
+   "action": "controller_request",
+   "transport": "coordination",
+   "state": "request_queued",
+   "version": 3,
+   "protection": "potentially_active",
+   "created_at": 1795873620,
+   "updated_at": 1795873620,
+   "target": {
+    "action": "controller_request",
+    "holder": {
+     "effort": "E-BCB7774B8E",
+     "harness": "claude",
+     "login": "sam",
+     "session": "22e0c4a9-claude-session"
+    },
+    "kind": "question",
+    "purpose": "May the release build keep host2 past 11:00?",
+    "request": "c4b11609cef605c9f03198c45f952f9c",
+    "target": []
+   },
+   "evidence": {
+    "collector_generation": 1,
+    "conflicts": [],
+    "decided_by": {
+     "as": "controller",
+     "effort": "E-BCB7774B8E",
+     "epoch": 1,
+     "harness": "claude",
+     "login": "sam",
+     "session": "7f3a91c2-claude-session"
+    },
+    "expires_at": 1795880820,
+    "kind": "question",
+    "reason": "decide once the kernel update is scheduled",
+    "request_id": "c4b11609cef605c9f03198c45f952f9c"
+   },
+   "verification": {
+    "level": "unverified"
+   },
+   "resolution": {}
+  },
+  {
+   "action_id": "a0d0861e4f7e23534227e820e6a60526",
+   "incident_id": null,
+   "command_id": "8c529b4839c340b3",
+   "actor": "sam",
+   "origin": "operator",
+   "action": "drain",
+   "transport": "legacy_volatile",
+   "state": "agent_reported",
+   "version": 4,
+   "protection": "potentially_active",
+   "created_at": 1795873191,
+   "updated_at": 1795873200,
+   "target": {
+    "action": "drain",
+    "reason": "kernel update",
+    "repo": null,
+    "target": "g-03"
+   },
+   "evidence": {
+    "collector_generation": 1,
+    "expires_at": 1795873251,
+    "offered_at": 1795873195,
+    "owner": "host2",
+    "owner_role": "host",
+    "queued_at": 1795873191,
+    "result_digest": "e1ebba6fe180dccdac138d58a834b1afb9cb6cc4a0e2757a6c408f5858e69eef",
+    "target": "g-03",
+    "uuid": "uuid-g-03"
+   },
+   "verification": {
+    "level": "unverified"
+   },
+   "resolution": {}
+  },
+  {
+   "action_id": "81d26b8816776b5acb73694472d1a7d3",
+   "incident_id": null,
+   "command_id": null,
+   "actor": "sam",
+   "origin": "operator",
+   "action": "host_claim",
+   "transport": "coordination",
+   "state": "claim_active",
+   "version": 2,
+   "protection": "potentially_active",
+   "created_at": 1795872600,
+   "updated_at": 1795872600,
+   "target": {
+    "action": "host_claim",
+    "disruptive": true,
+    "holder": {
+     "effort": "E-BCB7774B8E",
+     "harness": "claude",
+     "login": "sam",
+     "session": "7f3a91c2-claude-session"
+    },
+    "left_memory_mib": 4915,
+    "need": {
+     "cpus": 8,
+     "memory_mib": 32768
+    },
+    "purpose": "release build",
+    "target": [
+     "host:host2"
+    ],
+    "ttl": 7200
+   },
+   "evidence": {
+    "claim_id": "81d2f41fae4a5518983da98647fe161b",
+    "collector_generation": 1,
+    "expires_at": 1795879800,
+    "left_memory_mib": 4915
+   },
+   "verification": {
+    "level": "unverified"
+   },
+   "resolution": {}
+  },
+  {
+   "action_id": "5c3981a844ab26d87b81e5e0309e6043",
+   "incident_id": null,
+   "command_id": null,
+   "actor": "sam",
+   "origin": "operator",
+   "action": "controller_role",
+   "transport": "coordination",
+   "state": "role_held",
+   "version": 2,
+   "protection": "history_only",
+   "created_at": 1795867680,
+   "updated_at": 1795867680,
+   "target": {
+    "action": "controller_role",
+    "holder": {
+     "effort": "E-BCB7774B8E",
+     "harness": "claude",
+     "login": "sam",
+     "session": "7f3a91c2-claude-session"
+    },
+    "target": [
+     "controller"
+    ]
+   },
+   "evidence": {
+    "collector_generation": 1,
+    "epoch": 1
+   },
+   "verification": {
+    "level": "unverified"
+   },
+   "resolution": {}
+  }
+ ],
+ "truncated": false
+}

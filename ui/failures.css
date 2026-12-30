@@ -1,0 +1,4 @@
+/* Jobs › Failures (ui/failures.js). Tables, chips and the window selector: page-jobs.css. */
+.failures-view .jt td { vertical-align: top; }
+.failures-line { min-width: 0; max-width: 46ch; white-space: normal; overflow-wrap: anywhere; word-break: break-word; font-size: 12px; }
+.failures-wrap { min-width: 0; max-width: 28ch; overflow-wrap: anywhere; }

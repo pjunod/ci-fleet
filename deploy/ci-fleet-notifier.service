@@ -1,0 +1,33 @@
+[Unit]
+Description=ci-fleet notifier: APNs and FCM push for what needs a person
+Documentation=https://github.com/pjunod/ci-fleet
+# Beside the collector, which it reads over loopback. The collector runs without it; with it down
+# the collector says "push is not delivering" (GET /api/attention).
+After=network-online.target ci-fleetd.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/ci-fleet/ci-fleet-notifier
+DynamicUser=yes
+# Root-owned config and secrets reach the unprivileged notifier as credentials; none is in the
+# repository. notifier.token is the same file the collector loads as its notifier_token_file.
+LoadCredential=notifier.json:/etc/ci-fleet/notifier.json
+LoadCredential=notifier.token:/etc/ci-fleet/notifier.token
+# The two push keys (root-owned, mode 0600, never in the repository). systemd refuses to start a unit
+# whose credential file is missing, so each line stays commented until its key is installed; without
+# it the notifier reports that service as unavailable and delivers to the other.
+#LoadCredential=apns-auth-key.p8:/etc/ci-fleet/push/apns-auth-key.p8
+#LoadCredential=fcm-service-account.json:/etc/ci-fleet/push/fcm-service-account.json
+StateDirectory=ci-fleet-notifier
+Restart=on-failure
+RestartSec=10
+CPUQuota=5%
+MemoryMax=100M
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

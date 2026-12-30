@@ -1,0 +1,88 @@
+{
+ "schema_version": 1,
+ "journal_watermark": 21,
+ "oldest_available_seq": 1,
+ "oldest_available_at": 1795867680,
+ "retention_generation": 0,
+ "pending_journal_events": 0,
+ "journal_complete": true,
+ "retention_days": 90,
+ "incident": {
+  "incident_id": "121f7305e164f98215c0e0b73abb1e85",
+  "fingerprint": "68a50cee91a816d104fda80109a8437b7d32c6e0da8be602a81e88253527fe74",
+  "episode": 1,
+  "previous_incident_id": null,
+  "kind": "pool_offline",
+  "lifecycle": "open",
+  "severity": "warn",
+  "evidence_quality": "fresh",
+  "detector_version": "1",
+  "confirmed_generation": 1,
+  "first_seen_at": 1795874637,
+  "last_confirmed_at": 1795875476,
+  "last_evaluated_at": 1795875476,
+  "cleared_at": null,
+  "clear_reason": null,
+  "version": 2,
+  "evidence_hash": "949d43766cc2c175b707ab9aca96849fbd3816d386fb5bc64313a4b9557a0f1f",
+  "scope": {
+   "forge": "84768a256b9c121ced9e4da79a4f3e35d6030f4849b8fd579589fc6e28ce0180",
+   "repo": "acme/api"
+  },
+  "resource": {
+   "labels": [
+    "ci-nonvoter-store"
+   ],
+   "repo": "acme/api",
+   "subject": "90749da9736f4847aef9caf073d2c7855a5f9a0c95f0680a93f0d2e036798e16"
+  },
+  "evidence": {
+   "eligible": [
+    "uuid-store-01"
+   ],
+   "labels": [
+    "ci-nonvoter-store"
+   ],
+   "operator_intent": "unverified",
+   "qualification": "not_established"
+  },
+  "impact": {
+   "criticality": "unknown",
+   "jobs": [
+    [
+     "acme/api",
+     8841,
+     81
+    ],
+    [
+     "acme/api",
+     8847,
+     84
+    ]
+   ],
+   "pr_count": 2,
+   "prs": [
+    [
+     "acme/api",
+     "#1340"
+    ],
+    [
+     "acme/api",
+     "#1347"
+    ]
+   ],
+   "ready_jobs": 2,
+   "ready_since": {
+    "81": 1795874630,
+    "84": 1795874920
+   },
+   "total_known": true,
+   "truncated": false
+  },
+  "why_class": "offline_only"
+ },
+ "actions": [],
+ "actions_truncated": false,
+ "plans": [],
+ "journal_url": "/api/journal?incident_id=121f7305e164f98215c0e0b73abb1e85"
+}

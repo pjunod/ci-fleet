@@ -1,0 +1,4 @@
+# ci-fleet brokered access (docs/OPERATIONS.md). deploy/install agent --access put this here; --remove-access takes it out.
+TrustedUserCAKeys @DIR@/ca.pub
+AuthorizedPrincipalsFile @DIR@/users/%u/principals
+AuthorizedKeysFile @AUTHORIZED_KEYS@ @DIR@/users/%u/shared_keys

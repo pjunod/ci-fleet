@@ -1,0 +1,2368 @@
+{
+ "generated": 1795875476,
+ "forge": {
+  "ok": true,
+  "error": "",
+  "version": "fixture",
+  "url": "http://forge:3000",
+  "org": "acme",
+  "repo": "acme/api",
+  "repo_url": "http://forge:3000/acme/api",
+  "repos": [
+   {
+    "name": "acme/api",
+    "watched": true,
+    "source_head": "",
+    "error": "",
+    "pulls_error": "",
+    "pulls_loaded": true
+   },
+   {
+    "name": "acme/website",
+    "watched": true,
+    "source_head": "",
+    "error": "",
+    "pulls_error": "",
+    "pulls_loaded": true
+   }
+  ],
+  "org_error": "",
+  "runner_scope": "org",
+  "queue_scope": "org",
+  "source_head": "",
+  "api_calls": 0,
+  "poll_seconds": 0.0
+ },
+ "counts": {
+  "registered": 9,
+  "online": 6,
+  "offline": 3,
+  "busy": 5,
+  "running": 5,
+  "waiting": 6,
+  "blocked": 1,
+  "unsatisfiable": 0,
+  "drift": 5,
+  "stale": 0,
+  "agents": 5,
+  "prs": 7,
+  "prs_attention": 3,
+  "unclaimed_activity": 0
+ },
+ "classes": {
+  "blocked": 1,
+  "held": 0,
+  "unsatisfiable": 0,
+  "offline_only": 3,
+  "busy": 3,
+  "not_picked_up": 0,
+  "on_demand": 0,
+  "queued": 0
+ },
+ "oldest_wait": 846,
+ "alerts": [
+  {
+   "severity": "warning",
+   "kind": "pool_offline",
+   "pool": "ci-nonvoter-store",
+   "registered": 1,
+   "next_schedule": null,
+   "why_class": "offline_only"
+  },
+  {
+   "severity": "warning",
+   "kind": "pool_offline",
+   "pool": "high-cpu",
+   "registered": 1,
+   "next_schedule": null,
+   "why_class": "offline_only"
+  }
+ ],
+ "hosts": [
+  {
+   "alias": "aws",
+   "voter": false,
+   "runners": [
+    "gha-cloud-overflow-heavy-1"
+   ],
+   "host_names": [
+    "aws"
+   ],
+   "cloud": true,
+   "name": "aws",
+   "agent_known": false,
+   "service": {
+    "host": "in_service",
+    "runners": [
+     {
+      "id": "gha-cloud-overflow-heavy-1",
+      "state": "in_service",
+      "recovery": "not_covered"
+     }
+    ],
+    "firecracker": "not_enrolled",
+    "access_mode": null
+   }
+  },
+  {
+   "alias": "host1",
+   "voter": true,
+   "runners": [
+    "g-01",
+    "g-02"
+   ],
+   "host_names": [
+    "g-01",
+    "g-02",
+    "host1"
+   ],
+   "reporting_agents": [
+    "host1"
+   ],
+   "metrics_agent": "host1",
+   "agent_age": 3,
+   "metrics": {
+    "mem_total": 68719476736,
+    "cpu_cores": 16,
+    "mem_used": {
+     "ci": 46170898432,
+     "plurx": 0,
+     "other": 2147483648
+    }
+   },
+   "vms": [
+    {
+     "name": "api-general-01",
+     "status": "Running",
+     "controls": []
+    },
+    {
+     "name": "api-general-02",
+     "status": "Running",
+     "controls": []
+    }
+   ],
+   "watchdog": null,
+   "cloud": false,
+   "name": "host1",
+   "agent_known": true,
+   "service": {
+    "host": "in_service",
+    "runners": [
+     {
+      "id": "g-01",
+      "state": "in_service",
+      "recovery": "not_covered"
+     },
+     {
+      "id": "g-02",
+      "state": "in_service",
+      "recovery": "not_covered"
+     }
+    ],
+    "firecracker": "not_enrolled",
+    "access_mode": "off"
+   }
+  },
+  {
+   "alias": "host2",
+   "voter": false,
+   "runners": [
+    "g-03",
+    "runner 60",
+    "runner 61"
+   ],
+   "host_names": [
+    "g-03",
+    "host2",
+    "runner 60",
+    "runner 61"
+   ],
+   "reporting_agents": [
+    "host2"
+   ],
+   "metrics_agent": "host2",
+   "agent_age": 3,
+   "metrics": {
+    "mem_total": 68719476736,
+    "cpu_cores": 16,
+    "mem_used": {
+     "ci": 12884901888,
+     "plurx": 0,
+     "other": 6442450944
+    }
+   },
+   "vms": [
+    {
+     "name": "api-heavy-60",
+     "status": "Running",
+     "controls": []
+    },
+    {
+     "name": "api-compile-61",
+     "status": "Running",
+     "controls": []
+    },
+    {
+     "name": "api-general-03",
+     "status": "Running",
+     "controls": []
+    }
+   ],
+   "watchdog": null,
+   "cloud": false,
+   "name": "host2",
+   "agent_known": true,
+   "service": {
+    "host": "in_service",
+    "runners": [
+     {
+      "id": "g-03",
+      "state": "drained",
+      "recovery": "not_covered"
+     },
+     {
+      "id": "runner 60",
+      "state": "drain_requested",
+      "recovery": "not_covered"
+     },
+     {
+      "id": "runner 61",
+      "state": "in_service",
+      "recovery": "not_covered"
+     }
+    ],
+    "firecracker": "not_enrolled",
+    "access_mode": "off"
+   }
+  },
+  {
+   "alias": "host3",
+   "voter": false,
+   "runners": [
+    "runner 74"
+   ],
+   "host_names": [
+    "host3",
+    "runner 74"
+   ],
+   "reporting_agents": [
+    "host3"
+   ],
+   "metrics_agent": "host3",
+   "agent_age": 3,
+   "metrics": {
+    "mem_total": 34359738368,
+    "cpu_cores": 8,
+    "mem_used": {
+     "ci": 16106127360,
+     "plurx": 0,
+     "other": 2147483648
+    }
+   },
+   "vms": [
+    {
+     "name": "api-heavy-74",
+     "status": "Running",
+     "controls": []
+    }
+   ],
+   "watchdog": null,
+   "cloud": false,
+   "name": "host3",
+   "agent_known": true,
+   "service": {
+    "host": "in_service",
+    "runners": [
+     {
+      "id": "runner 74",
+      "state": "in_service",
+      "recovery": "not_covered"
+     }
+    ],
+    "firecracker": "not_enrolled",
+    "access_mode": "off"
+   }
+  },
+  {
+   "alias": "rack1",
+   "voter": false,
+   "runners": [
+    "store-01"
+   ],
+   "host_names": [
+    "rack1",
+    "store-01"
+   ],
+   "reporting_agents": [
+    "rack1"
+   ],
+   "metrics_agent": "rack1",
+   "agent_age": 3,
+   "metrics": {
+    "mem_total": 137438953472,
+    "cpu_cores": 32,
+    "mem_used": {
+     "ci": 44023414784,
+     "plurx": 0,
+     "other": 2147483648
+    }
+   },
+   "vms": [
+    {
+     "name": "api-store-01",
+     "status": "Stopped",
+     "controls": [
+      "start_vm"
+     ]
+    }
+   ],
+   "watchdog": {
+    "finished": 1795874580,
+    "host": "rack1",
+    "recovered": [],
+    "errors": [],
+    "deferred": [
+     "api-store-01: insufficient host memory"
+    ]
+   },
+   "cloud": false,
+   "name": "rack1",
+   "agent_known": true,
+   "service": {
+    "host": "in_service",
+    "runners": [
+     {
+      "id": "store-01",
+      "state": "in_service",
+      "recovery": "not_covered"
+     }
+    ],
+    "firecracker": "not_enrolled",
+    "access_mode": "off"
+   }
+  },
+  {
+   "alias": "ws1",
+   "voter": false,
+   "runners": [
+    "gha-ws1-highcpu"
+   ],
+   "host_names": [
+    "ws1"
+   ],
+   "cloud": false,
+   "name": "ws1",
+   "agent_known": true,
+   "service": {
+    "host": "in_service",
+    "runners": [
+     {
+      "id": "gha-ws1-highcpu",
+      "state": "in_service",
+      "recovery": "not_covered"
+     }
+    ],
+    "firecracker": "not_enrolled",
+    "access_mode": "off"
+   }
+  }
+ ],
+ "runners": [
+  {
+   "id": 60,
+   "name": "g-01",
+   "scope": "org",
+   "scope_repo": null,
+   "neutral": "g-01",
+   "cloud": false,
+   "uuid": "uuid-g-01",
+   "host": "g-01",
+   "alias": "host1",
+   "voter": true,
+   "labels": [
+    "general",
+    "incus",
+    "self-hosted"
+   ],
+   "labels_state": "declared",
+   "status": "active",
+   "online": true,
+   "expected_offline": false,
+   "paused": false,
+   "draining": false,
+   "intake_closed": false,
+   "pause": null,
+   "kind": "incus",
+   "vm": "api-general-01",
+   "start_deferred": null,
+   "version": "v6.3.1",
+   "capacity": 1,
+   "busy": 1,
+   "tasks": [
+    9005
+   ],
+   "idle_since": null,
+   "offline_reason": "",
+   "agent": "host1",
+   "controls": [
+    "drain"
+   ],
+   "hygiene": {
+    "janitor_status": "missing receipt"
+   },
+   "execution": null,
+   "usage": {
+    "rss": 2147483648,
+    "mem_cap": 4294967296
+   },
+   "vm_bound": null,
+   "shutdown": null,
+   "restart_pending": null,
+   "reconfiguring": false,
+   "disk_reserve": null,
+   "tier_hold": null,
+   "start_path": "plain",
+   "recovery": "not_covered"
+  },
+  {
+   "id": 61,
+   "name": "g-02",
+   "scope": "org",
+   "scope_repo": null,
+   "neutral": "g-02",
+   "cloud": false,
+   "uuid": "uuid-g-02",
+   "host": "g-02",
+   "alias": "host1",
+   "voter": true,
+   "labels": [
+    "general",
+    "incus",
+    "self-hosted"
+   ],
+   "labels_state": "declared",
+   "status": "active",
+   "online": true,
+   "expected_offline": false,
+   "paused": false,
+   "draining": false,
+   "intake_closed": false,
+   "pause": null,
+   "kind": "incus",
+   "vm": "api-general-02",
+   "start_deferred": null,
+   "version": "v6.3.1",
+   "capacity": 1,
+   "busy": 1,
+   "tasks": [
+    9001
+   ],
+   "idle_since": null,
+   "offline_reason": "",
+   "agent": "host1",
+   "controls": [
+    "drain"
+   ],
+   "hygiene": {
+    "janitor_status": "missing receipt"
+   },
+   "execution": null,
+   "usage": {
+    "rss": 2147483648,
+    "mem_cap": 4294967296
+   },
+   "vm_bound": null,
+   "shutdown": null,
+   "restart_pending": null,
+   "reconfiguring": false,
+   "disk_reserve": null,
+   "tier_hold": null,
+   "start_path": "plain",
+   "recovery": "not_covered"
+  },
+  {
+   "id": 64,
+   "name": "g-03",
+   "scope": "org",
+   "scope_repo": null,
+   "neutral": "g-03",
+   "cloud": false,
+   "uuid": "uuid-g-03",
+   "host": "g-03",
+   "alias": "host2",
+   "voter": false,
+   "labels": [
+    "general",
+    "incus",
+    "self-hosted"
+   ],
+   "labels_state": "declared",
+   "status": "offline",
+   "online": false,
+   "expected_offline": false,
+   "paused": true,
+   "draining": false,
+   "intake_closed": false,
+   "pause": {
+    "by": "sam",
+    "reason": "kernel update",
+    "at": 1795873191,
+    "hold": null,
+    "action_id": "6cc3ba5031835d1d3933dffe9f578985",
+    "journal": true,
+    "receipt": "draining: marker written at /var/lib/plurx-runner-watchdog/paused/api-general-03; the runner stops once its current job is done",
+    "confirmed_at": 1795873205
+   },
+   "kind": "incus",
+   "vm": "api-general-03",
+   "start_deferred": null,
+   "version": "v6.3.1",
+   "capacity": 1,
+   "busy": 0,
+   "tasks": [],
+   "idle_since": null,
+   "offline_reason": "paused by sam",
+   "agent": "host2",
+   "controls": [
+    "resume"
+   ],
+   "hygiene": {
+    "janitor_status": "missing receipt"
+   },
+   "execution": null,
+   "usage": {
+    "rss": 2147483648,
+    "mem_cap": 4294967296
+   },
+   "vm_bound": null,
+   "shutdown": null,
+   "restart_pending": null,
+   "reconfiguring": false,
+   "disk_reserve": null,
+   "tier_hold": null,
+   "start_path": "plain",
+   "recovery": "not_covered"
+  },
+  {
+   "id": 68,
+   "name": "gha-cloud-overflow-heavy-1",
+   "scope": "org",
+   "scope_repo": null,
+   "neutral": "gha-cloud-overflow-heavy-1",
+   "cloud": true,
+   "uuid": "uuid-gha-cloud-overflow-heavy-1",
+   "host": "aws",
+   "alias": "aws",
+   "voter": false,
+   "labels": [
+    "ci-nonvoter-heavy-amd64",
+    "self-hosted"
+   ],
+   "labels_state": "declared",
+   "status": "active",
+   "online": true,
+   "expected_offline": false,
+   "paused": false,
+   "draining": false,
+   "intake_closed": false,
+   "pause": null,
+   "kind": null,
+   "vm": null,
+   "start_deferred": null,
+   "version": "v6.3.1",
+   "capacity": 1,
+   "busy": 1,
+   "tasks": [
+    9003
+   ],
+   "idle_since": null,
+   "offline_reason": "",
+   "agent": null,
+   "controls": [],
+   "hygiene": {
+    "janitor_status": "missing receipt"
+   },
+   "execution": null,
+   "usage": null,
+   "vm_bound": null,
+   "shutdown": null,
+   "restart_pending": null,
+   "reconfiguring": false,
+   "disk_reserve": null,
+   "tier_hold": null,
+   "start_path": "plain",
+   "recovery": "not_covered"
+  },
+  {
+   "id": 67,
+   "name": "gha-ws1-highcpu",
+   "scope": "org",
+   "scope_repo": null,
+   "neutral": "gha-ws1-highcpu",
+   "cloud": false,
+   "uuid": "uuid-gha-ws1-highcpu",
+   "host": "ws1",
+   "alias": "ws1",
+   "voter": false,
+   "labels": [
+    "high-cpu",
+    "self-hosted"
+   ],
+   "labels_state": "declared",
+   "status": "offline",
+   "online": false,
+   "expected_offline": false,
+   "paused": false,
+   "draining": false,
+   "intake_closed": false,
+   "pause": null,
+   "kind": null,
+   "vm": null,
+   "start_deferred": null,
+   "version": "v6.3.1",
+   "capacity": 1,
+   "busy": 0,
+   "tasks": [],
+   "idle_since": null,
+   "offline_reason": "not reporting to the forge",
+   "agent": null,
+   "controls": [],
+   "hygiene": {
+    "janitor_status": "missing receipt"
+   },
+   "execution": null,
+   "usage": null,
+   "vm_bound": null,
+   "shutdown": null,
+   "restart_pending": null,
+   "reconfiguring": false,
+   "disk_reserve": null,
+   "tier_hold": null,
+   "start_path": "plain",
+   "recovery": "not_covered"
+  },
+  {
+   "id": 62,
+   "name": "runner 60",
+   "scope": "org",
+   "scope_repo": null,
+   "neutral": "runner 60",
+   "cloud": false,
+   "uuid": "uuid-runner-60",
+   "host": "runner 60",
+   "alias": "host2",
+   "voter": false,
+   "labels": [
+    "ci-nonvoter-heavy-amd64",
+    "self-hosted"
+   ],
+   "labels_state": "declared",
+   "status": "active",
+   "online": true,
+   "expected_offline": false,
+   "paused": true,
+   "draining": true,
+   "intake_closed": false,
+   "pause": {
+    "by": "sam",
+    "reason": "kernel update",
+    "at": 1795875320,
+    "hold": null,
+    "action_id": "52c9b76ae2e12a945b3a5a89cad3eb60",
+    "journal": true,
+    "receipt": "draining: marker written at /var/lib/plurx-runner-watchdog/paused/api-heavy-60; the runner stops once its current job is done",
+    "confirmed_at": null
+   },
+   "kind": "incus",
+   "vm": "api-heavy-60",
+   "start_deferred": null,
+   "version": "v6.3.1",
+   "capacity": 1,
+   "busy": 1,
+   "tasks": [
+    9004
+   ],
+   "idle_since": null,
+   "offline_reason": "paused by sam",
+   "agent": "host2",
+   "controls": [
+    "resume"
+   ],
+   "hygiene": {
+    "janitor_status": "missing receipt"
+   },
+   "execution": null,
+   "usage": {
+    "rss": 2147483648,
+    "mem_cap": 4294967296
+   },
+   "vm_bound": null,
+   "shutdown": null,
+   "restart_pending": null,
+   "reconfiguring": false,
+   "disk_reserve": null,
+   "tier_hold": null,
+   "start_path": "plain",
+   "recovery": "not_covered"
+  },
+  {
+   "id": 63,
+   "name": "runner 61",
+   "scope": "org",
+   "scope_repo": null,
+   "neutral": "runner 61",
+   "cloud": false,
+   "uuid": "uuid-runner-61",
+   "host": "runner 61",
+   "alias": "host2",
+   "voter": false,
+   "labels": [
+    "ci-nonvoter-compile-amd64",
+    "self-hosted"
+   ],
+   "labels_state": "declared",
+   "status": "idle",
+   "online": true,
+   "expected_offline": false,
+   "paused": false,
+   "draining": false,
+   "intake_closed": false,
+   "pause": null,
+   "kind": "incus",
+   "vm": "api-compile-61",
+   "start_deferred": null,
+   "version": "v6.3.1",
+   "capacity": 1,
+   "busy": 0,
+   "tasks": [],
+   "idle_since": 1795873860,
+   "offline_reason": "",
+   "agent": "host2",
+   "controls": [
+    "drain"
+   ],
+   "hygiene": {
+    "janitor_status": "missing receipt"
+   },
+   "execution": null,
+   "usage": {
+    "rss": 2147483648,
+    "mem_cap": 4294967296
+   },
+   "vm_bound": null,
+   "shutdown": null,
+   "restart_pending": null,
+   "reconfiguring": false,
+   "disk_reserve": null,
+   "tier_hold": null,
+   "start_path": "plain",
+   "recovery": "not_covered"
+  },
+  {
+   "id": 65,
+   "name": "runner 74",
+   "scope": "org",
+   "scope_repo": null,
+   "neutral": "runner 74",
+   "cloud": false,
+   "uuid": "uuid-runner-74",
+   "host": "runner 74",
+   "alias": "host3",
+   "voter": false,
+   "labels": [
+    "ci-nonvoter-heavy-amd64",
+    "self-hosted"
+   ],
+   "labels_state": "declared",
+   "status": "active",
+   "online": true,
+   "expected_offline": false,
+   "paused": false,
+   "draining": false,
+   "intake_closed": false,
+   "pause": null,
+   "kind": "incus",
+   "vm": "api-heavy-74",
+   "start_deferred": null,
+   "version": "v6.3.1",
+   "capacity": 1,
+   "busy": 1,
+   "tasks": [
+    9002
+   ],
+   "idle_since": null,
+   "offline_reason": "",
+   "agent": "host3",
+   "controls": [
+    "drain"
+   ],
+   "hygiene": {
+    "janitor_status": "missing receipt"
+   },
+   "execution": null,
+   "usage": {
+    "rss": 2147483648,
+    "mem_cap": 4294967296
+   },
+   "vm_bound": null,
+   "shutdown": null,
+   "restart_pending": null,
+   "reconfiguring": false,
+   "disk_reserve": null,
+   "tier_hold": null,
+   "start_path": "plain",
+   "recovery": "not_covered"
+  },
+  {
+   "id": 66,
+   "name": "store-01",
+   "scope": "org",
+   "scope_repo": null,
+   "neutral": "store-01",
+   "cloud": false,
+   "uuid": "uuid-store-01",
+   "host": "store-01",
+   "alias": "rack1",
+   "voter": false,
+   "labels": [
+    "ci-nonvoter-store",
+    "self-hosted"
+   ],
+   "labels_state": "declared",
+   "status": "offline",
+   "online": false,
+   "expected_offline": false,
+   "paused": false,
+   "draining": false,
+   "intake_closed": false,
+   "pause": null,
+   "kind": "incus",
+   "vm": "api-store-01",
+   "start_deferred": {
+    "at": 1795874580,
+    "reason": "insufficient host memory"
+   },
+   "version": "v6.3.1",
+   "capacity": 1,
+   "busy": 0,
+   "tasks": [],
+   "idle_since": null,
+   "offline_reason": "VM stopped",
+   "agent": "rack1",
+   "controls": [],
+   "hygiene": {
+    "janitor_status": "missing receipt"
+   },
+   "execution": null,
+   "usage": {
+    "rss": 2147483648,
+    "mem_cap": 4294967296
+   },
+   "vm_bound": null,
+   "shutdown": null,
+   "restart_pending": null,
+   "reconfiguring": false,
+   "disk_reserve": null,
+   "tier_hold": null,
+   "start_path": "plain",
+   "recovery": "not_covered"
+  }
+ ],
+ "jobs": {
+  "running": [
+   {
+    "repo": "acme/api",
+    "job_id": 72,
+    "repo_id": null,
+    "attempt": null,
+    "task_id": 9002,
+    "name": "heavy-test",
+    "runs_on": [
+     "ci-nonvoter-heavy-amd64"
+    ],
+    "pool": "ci-nonvoter-heavy-amd64",
+    "run_id": 8847,
+    "run_index": 8847,
+    "run_status": "running",
+    "workflow": "ci.yml",
+    "pr": "#1347",
+    "title": "store: compact on open",
+    "needs": [],
+    "runner": "runner 74",
+    "host": "runner 74",
+    "started": 1795874820,
+    "elapsed": 656,
+    "elapsed_exact": true,
+    "p50": 1020,
+    "usage": {
+     "rss": 2147483648,
+     "mem_cap": 4294967296
+    },
+    "attributed": true,
+    "runner_uuid": "uuid-runner-74"
+   },
+   {
+    "repo": "acme/api",
+    "job_id": 74,
+    "repo_id": null,
+    "attempt": null,
+    "task_id": 9004,
+    "name": "heavy-test",
+    "runs_on": [
+     "ci-nonvoter-heavy-amd64"
+    ],
+    "pool": "ci-nonvoter-heavy-amd64",
+    "run_id": 8852,
+    "run_index": 8852,
+    "run_status": "running",
+    "workflow": "ci.yml",
+    "pr": "#1352",
+    "title": "dv: table helpers",
+    "needs": [],
+    "runner": "runner 60",
+    "host": "runner 60",
+    "started": 1795874820,
+    "elapsed": 656,
+    "elapsed_exact": true,
+    "p50": 1020,
+    "usage": {
+     "rss": 2147483648,
+     "mem_cap": 4294967296
+    },
+    "attributed": true,
+    "runner_uuid": "uuid-runner-60"
+   },
+   {
+    "repo": "acme/api",
+    "job_id": 71,
+    "repo_id": null,
+    "attempt": null,
+    "task_id": 9001,
+    "name": "web-tests",
+    "runs_on": [
+     "self-hosted",
+     "general",
+     "incus"
+    ],
+    "pool": "general · incus",
+    "run_id": 8851,
+    "run_index": 8851,
+    "run_status": "running",
+    "workflow": "ci.yml",
+    "pr": "#1351",
+    "title": "release: 0.42",
+    "needs": [],
+    "runner": "g-02",
+    "host": "g-02",
+    "started": 1795875060,
+    "elapsed": 416,
+    "elapsed_exact": true,
+    "p50": 600,
+    "usage": {
+     "rss": 2147483648,
+     "mem_cap": 4294967296
+    },
+    "attributed": true,
+    "runner_uuid": "uuid-g-02"
+   },
+   {
+    "repo": "acme/api",
+    "job_id": 73,
+    "repo_id": null,
+    "attempt": null,
+    "task_id": 9003,
+    "name": "heavy-test",
+    "runs_on": [
+     "ci-nonvoter-heavy-amd64"
+    ],
+    "pool": "ci-nonvoter-heavy-amd64",
+    "run_id": 8841,
+    "run_index": 8841,
+    "run_status": "running",
+    "workflow": "ci.yml",
+    "pr": "#1340",
+    "title": "store: migrate the segment index",
+    "needs": [],
+    "runner": "gha-cloud-overflow-heavy-1",
+    "host": "aws",
+    "started": 1795875180,
+    "elapsed": 296,
+    "elapsed_exact": true,
+    "p50": 1020,
+    "usage": null,
+    "attributed": true,
+    "runner_uuid": "uuid-gha-cloud-overflow-heavy-1"
+   },
+   {
+    "repo": "acme/api",
+    "job_id": 75,
+    "repo_id": null,
+    "attempt": null,
+    "task_id": 9005,
+    "name": "rust-unit",
+    "runs_on": [
+     "self-hosted",
+     "general",
+     "incus"
+    ],
+    "pool": "general · incus",
+    "run_id": 8849,
+    "run_index": 8849,
+    "run_status": "running",
+    "workflow": "ci.yml",
+    "pr": "#1349",
+    "title": "android: assemble with the new toolchain",
+    "needs": [],
+    "runner": "g-01",
+    "host": "g-01",
+    "started": 1795875180,
+    "elapsed": 296,
+    "elapsed_exact": true,
+    "p50": 480,
+    "usage": {
+     "rss": 2147483648,
+     "mem_cap": 4294967296
+    },
+    "attributed": true,
+    "runner_uuid": "uuid-g-01"
+   }
+  ],
+  "waiting": [
+   {
+    "repo": "acme/api",
+    "job_id": 81,
+    "repo_id": null,
+    "attempt": null,
+    "task_id": null,
+    "name": "store-integration",
+    "runs_on": [
+     "ci-nonvoter-store"
+    ],
+    "pool": "ci-nonvoter-store",
+    "run_id": 8841,
+    "run_index": 8841,
+    "run_status": "running",
+    "workflow": "ci.yml",
+    "pr": "#1340",
+    "title": "store: migrate the segment index",
+    "needs": [],
+    "ready": 1795874630,
+    "ready_exact": false,
+    "waiting_observed": 1795874630,
+    "wait_from": 1795874630,
+    "wait_exact": false,
+    "waited": 846,
+    "class": "offline_only",
+    "reason": "all 1 eligible runners are offline or paused",
+    "flags": [],
+    "notes": [],
+    "eligible": [
+     "store-01"
+    ],
+    "offline": [
+     {
+      "runner": "store-01",
+      "reason": "VM stopped"
+     }
+    ]
+   },
+   {
+    "repo": "acme/api",
+    "job_id": 83,
+    "repo_id": null,
+    "attempt": null,
+    "task_id": null,
+    "name": "heavy-test",
+    "runs_on": [
+     "ci-nonvoter-heavy-amd64"
+    ],
+    "pool": "ci-nonvoter-heavy-amd64",
+    "run_id": 8855,
+    "run_index": 8855,
+    "run_status": "running",
+    "workflow": "ci.yml",
+    "pr": "#1355",
+    "title": "fold: prove the landing",
+    "needs": [],
+    "ready": 1795874810,
+    "ready_exact": false,
+    "waiting_observed": 1795874810,
+    "wait_from": 1795874810,
+    "wait_exact": false,
+    "waited": 666,
+    "class": "busy",
+    "reason": "all 2 usable eligible runners are busy",
+    "flags": [],
+    "notes": [],
+    "eligible": [
+     "gha-cloud-overflow-heavy-1",
+     "runner 60",
+     "runner 74"
+    ],
+    "busy": [
+     {
+      "runner": "gha-cloud-overflow-heavy-1",
+      "job": "heavy-test",
+      "eta": 1795876200
+     },
+     {
+      "runner": "runner 74",
+      "job": "heavy-test",
+      "eta": 1795875840
+     }
+    ],
+    "eta": 1795875840
+   },
+   {
+    "repo": "acme/api",
+    "job_id": 84,
+    "repo_id": null,
+    "attempt": null,
+    "task_id": null,
+    "name": "store-migrate",
+    "runs_on": [
+     "ci-nonvoter-store"
+    ],
+    "pool": "ci-nonvoter-store",
+    "run_id": 8847,
+    "run_index": 8847,
+    "run_status": "running",
+    "workflow": "ci.yml",
+    "pr": "#1347",
+    "title": "store: compact on open",
+    "needs": [],
+    "ready": 1795874920,
+    "ready_exact": false,
+    "waiting_observed": 1795874920,
+    "wait_from": 1795874920,
+    "wait_exact": false,
+    "waited": 556,
+    "class": "offline_only",
+    "reason": "all 1 eligible runners are offline or paused",
+    "flags": [],
+    "notes": [],
+    "eligible": [
+     "store-01"
+    ],
+    "offline": [
+     {
+      "runner": "store-01",
+      "reason": "VM stopped"
+     }
+    ]
+   },
+   {
+    "repo": "acme/website",
+    "job_id": 85,
+    "repo_id": null,
+    "attempt": null,
+    "task_id": null,
+    "name": "store-integration",
+    "runs_on": [
+     "ci-nonvoter-store"
+    ],
+    "pool": "ci-nonvoter-store",
+    "run_id": 3312,
+    "run_index": 412,
+    "run_status": "running",
+    "workflow": "ci.yml",
+    "pr": "#212",
+    "title": "website: store client",
+    "needs": [],
+    "ready": 1795875100,
+    "ready_exact": false,
+    "waiting_observed": 1795875100,
+    "wait_from": 1795875100,
+    "wait_exact": false,
+    "waited": 376,
+    "class": "offline_only",
+    "reason": "all 1 eligible runners are offline or paused",
+    "flags": [],
+    "notes": [],
+    "eligible": [
+     "store-01"
+    ],
+    "offline": [
+     {
+      "runner": "store-01",
+      "reason": "VM stopped"
+     }
+    ]
+   },
+   {
+    "repo": "acme/api",
+    "job_id": 86,
+    "repo_id": null,
+    "attempt": null,
+    "task_id": null,
+    "name": "release-compile",
+    "runs_on": [
+     "ci-nonvoter-heavy-amd64"
+    ],
+    "pool": "ci-nonvoter-heavy-amd64",
+    "run_id": 8851,
+    "run_index": 8851,
+    "run_status": "running",
+    "workflow": "ci.yml",
+    "pr": "#1351",
+    "title": "release: 0.42",
+    "needs": [],
+    "ready": 1795875230,
+    "ready_exact": false,
+    "waiting_observed": 1795875230,
+    "wait_from": 1795875230,
+    "wait_exact": false,
+    "waited": 246,
+    "class": "busy",
+    "reason": "all 2 usable eligible runners are busy",
+    "flags": [],
+    "notes": [],
+    "eligible": [
+     "gha-cloud-overflow-heavy-1",
+     "runner 60",
+     "runner 74"
+    ],
+    "busy": [
+     {
+      "runner": "gha-cloud-overflow-heavy-1",
+      "job": "heavy-test",
+      "eta": 1795876200
+     },
+     {
+      "runner": "runner 74",
+      "job": "heavy-test",
+      "eta": 1795875840
+     }
+    ],
+    "eta": 1795875840
+   },
+   {
+    "repo": "acme/api",
+    "job_id": 87,
+    "repo_id": null,
+    "attempt": null,
+    "task_id": null,
+    "name": "android-assemble",
+    "runs_on": [
+     "self-hosted",
+     "general",
+     "incus"
+    ],
+    "pool": "general · incus",
+    "run_id": 8849,
+    "run_index": 8849,
+    "run_status": "running",
+    "workflow": "ci.yml",
+    "pr": "#1349",
+    "title": "android: assemble with the new toolchain",
+    "needs": [],
+    "ready": 1795875350,
+    "ready_exact": false,
+    "waiting_observed": 1795875350,
+    "wait_from": 1795875350,
+    "wait_exact": false,
+    "waited": 126,
+    "class": "busy",
+    "reason": "all 2 usable eligible runners are busy",
+    "flags": [],
+    "notes": [],
+    "eligible": [
+     "g-01",
+     "g-02",
+     "g-03"
+    ],
+    "busy": [
+     {
+      "runner": "g-01",
+      "job": "rust-unit",
+      "eta": 1795875660
+     },
+     {
+      "runner": "g-02",
+      "job": "web-tests",
+      "eta": 1795875660
+     }
+    ],
+    "eta": 1795875660
+   }
+  ],
+  "blocked": [
+   {
+    "repo": "acme/api",
+    "job_id": 82,
+    "repo_id": null,
+    "attempt": null,
+    "task_id": null,
+    "name": "merge-gate",
+    "runs_on": [
+     "self-hosted",
+     "general",
+     "incus"
+    ],
+    "pool": "general · incus",
+    "run_id": 8841,
+    "run_index": 8841,
+    "run_status": "running",
+    "workflow": "ci.yml",
+    "pr": "#1340",
+    "title": "store: migrate the segment index",
+    "needs": [
+     "store-integration"
+    ],
+    "ready": 1795874630,
+    "ready_exact": false,
+    "waiting_observed": null,
+    "wait_from": 1795874630,
+    "wait_exact": false,
+    "waited": 846,
+    "class": "blocked",
+    "reason": "waiting for store-integration",
+    "flags": [],
+    "notes": []
+   }
+  ]
+ },
+ "pools": [
+  {
+   "name": "ci-nonvoter-store",
+   "labels": [
+    "ci-nonvoter-store"
+   ],
+   "used_by": [
+    "store-integration (api: ci.yml)",
+    "store-integration (website: ci.yml)",
+    "store-migrate (api: ci.yml)",
+    "store-migrate (website: ci.yml)"
+   ],
+   "repos": [
+    "acme/api",
+    "acme/website"
+   ],
+   "runners": [
+    "store-01"
+   ],
+   "registered": 1,
+   "online": 0,
+   "online_slots": 0,
+   "busy_slots": 0,
+   "busy": 0,
+   "free": 0,
+   "waiting": 3,
+   "oldest_wait": 846,
+   "next_schedule": null,
+   "requested": true,
+   "unsatisfiable": false,
+   "scaler": false,
+   "on_demand_repos": [],
+   "awaiting_scheduler_repos": [],
+   "stats": {},
+   "effective": 0,
+   "out": [
+    {
+     "runner": "store-01",
+     "where": "rack1",
+     "state": "offline",
+     "known": "the watchdog deferred its start: insufficient host memory",
+     "held": false
+    }
+   ]
+  },
+  {
+   "name": "high-cpu",
+   "labels": [
+    "high-cpu",
+    "self-hosted"
+   ],
+   "used_by": [
+    "perf (api: ci.yml)",
+    "perf (website: ci.yml)"
+   ],
+   "repos": [
+    "acme/api",
+    "acme/website"
+   ],
+   "runners": [
+    "gha-ws1-highcpu"
+   ],
+   "registered": 1,
+   "online": 0,
+   "online_slots": 0,
+   "busy_slots": 0,
+   "busy": 0,
+   "free": 0,
+   "waiting": 0,
+   "oldest_wait": 0,
+   "next_schedule": null,
+   "requested": true,
+   "unsatisfiable": false,
+   "scaler": false,
+   "on_demand_repos": [],
+   "awaiting_scheduler_repos": [],
+   "stats": {},
+   "effective": 0,
+   "out": [
+    {
+     "runner": "gha-ws1-highcpu",
+     "where": "ws1",
+     "state": "offline",
+     "held": false
+    }
+   ]
+  },
+  {
+   "name": "ci-nonvoter-heavy-amd64",
+   "labels": [
+    "ci-nonvoter-heavy-amd64"
+   ],
+   "used_by": [
+    "heavy-test (api: ci.yml)",
+    "heavy-test (website: ci.yml)",
+    "release-compile (api: ci.yml)",
+    "release-compile (website: ci.yml)"
+   ],
+   "repos": [
+    "acme/api",
+    "acme/website"
+   ],
+   "runners": [
+    "gha-cloud-overflow-heavy-1",
+    "runner 60",
+    "runner 74"
+   ],
+   "registered": 3,
+   "online": 3,
+   "online_slots": 3,
+   "busy_slots": 3,
+   "busy": 3,
+   "free": 0,
+   "waiting": 2,
+   "oldest_wait": 666,
+   "next_schedule": null,
+   "requested": true,
+   "unsatisfiable": false,
+   "scaler": false,
+   "on_demand_repos": [],
+   "awaiting_scheduler_repos": [],
+   "stats": {},
+   "effective": 2,
+   "out": [
+    {
+     "runner": "runner 60",
+     "where": "host2",
+     "state": "paused",
+     "by": "sam"
+    }
+   ]
+  },
+  {
+   "name": "general · incus",
+   "labels": [
+    "general",
+    "incus",
+    "self-hosted"
+   ],
+   "used_by": [
+    "android-assemble (api: ci.yml)",
+    "android-assemble (website: ci.yml)",
+    "merge-gate (api: ci.yml)",
+    "merge-gate (website: ci.yml)",
+    "rust-unit (api: ci.yml)",
+    "rust-unit (website: ci.yml)",
+    "web-tests (api: ci.yml)",
+    "web-tests (website: ci.yml)"
+   ],
+   "repos": [
+    "acme/api",
+    "acme/website"
+   ],
+   "runners": [
+    "g-01",
+    "g-02",
+    "g-03"
+   ],
+   "registered": 3,
+   "online": 2,
+   "online_slots": 2,
+   "busy_slots": 2,
+   "busy": 2,
+   "free": 0,
+   "waiting": 1,
+   "oldest_wait": 126,
+   "next_schedule": null,
+   "requested": true,
+   "unsatisfiable": false,
+   "scaler": false,
+   "on_demand_repos": [],
+   "awaiting_scheduler_repos": [],
+   "stats": {},
+   "effective": 2,
+   "out": [
+    {
+     "runner": "g-03",
+     "where": "host2",
+     "state": "paused",
+     "by": "sam"
+    }
+   ]
+  },
+  {
+   "name": "ci-nonvoter-compile-amd64",
+   "labels": [
+    "ci-nonvoter-compile-amd64"
+   ],
+   "used_by": [
+    "compile (api: ci.yml)",
+    "compile (website: ci.yml)"
+   ],
+   "repos": [
+    "acme/api",
+    "acme/website"
+   ],
+   "runners": [
+    "runner 61"
+   ],
+   "registered": 1,
+   "online": 1,
+   "online_slots": 1,
+   "busy_slots": 0,
+   "busy": 0,
+   "free": 1,
+   "waiting": 0,
+   "oldest_wait": 0,
+   "next_schedule": null,
+   "requested": true,
+   "unsatisfiable": false,
+   "scaler": false,
+   "on_demand_repos": [],
+   "awaiting_scheduler_repos": [],
+   "stats": {},
+   "effective": 1,
+   "out": []
+  }
+ ],
+ "drift": [
+  {
+   "severity": "warn",
+   "kind": "pool_offline",
+   "title": "Pool ci-nonvoter-store has 0 of 1 runners online",
+   "runners": [
+    "store-01"
+   ],
+   "next_schedule": null,
+   "fix": "Start or repair a runner in this pool before its next run.",
+   "why_class": "offline_only"
+  },
+  {
+   "severity": "warn",
+   "kind": "pool_offline",
+   "title": "Pool high-cpu has 0 of 1 runners online",
+   "runners": [
+    "gha-ws1-highcpu"
+   ],
+   "next_schedule": null,
+   "fix": "Start or repair a runner in this pool before its next run.",
+   "why_class": "offline_only"
+  },
+  {
+   "severity": "info",
+   "kind": "names",
+   "title": "7 registrations use real host names",
+   "hosts": [
+    "g-01",
+    "g-02",
+    "g-03",
+    "runner 60",
+    "runner 61",
+    "runner 74",
+    "store-01"
+   ],
+   "fix": "Keep the configured host aliases aligned with the neutral roster names; preserve existing registrations.",
+   "why_class": null
+  },
+  {
+   "severity": "info",
+   "kind": "voter_membership_undeclared",
+   "title": "The roster's voter hosts are not checked against a declared Raft membership",
+   "voter_hosts": [
+    "host1"
+   ],
+   "fix": "Set raft_members in the collector config to the hosts in the Raft cluster.",
+   "why_class": null
+  },
+  {
+   "severity": "info",
+   "kind": "activity_coverage",
+   "title": "Unclaimed activity is not observed everywhere: its absence here is not proof of none",
+   "hosts": [
+    {
+     "host": "host1",
+     "coverage": "not_reported",
+     "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+     "agent": "host1"
+    },
+    {
+     "host": "host2",
+     "coverage": "not_reported",
+     "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+     "agent": "host2"
+    },
+    {
+     "host": "host3",
+     "coverage": "not_reported",
+     "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+     "agent": "host3"
+    },
+    {
+     "host": "rack1",
+     "coverage": "not_reported",
+     "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+     "agent": "rack1"
+    },
+    {
+     "host": "ws1",
+     "coverage": "no_agent",
+     "reason": "no agent reports from this host"
+    }
+   ],
+   "ledger": "available",
+   "fix": "Upgrade the listed hosts' agents (deploy/install, deploy/fleet-install).",
+   "why_class": null
+  }
+ ],
+ "activity": {
+  "ledger": "available",
+  "complete": false,
+  "hosts": [
+   {
+    "host": "host1",
+    "coverage": "not_reported",
+    "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+    "agent": "host1"
+   },
+   {
+    "host": "host2",
+    "coverage": "not_reported",
+    "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+    "agent": "host2"
+   },
+   {
+    "host": "host3",
+    "coverage": "not_reported",
+    "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+    "agent": "host3"
+   },
+   {
+    "host": "rack1",
+    "coverage": "not_reported",
+    "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+    "agent": "rack1"
+   },
+   {
+    "host": "ws1",
+    "coverage": "no_agent",
+    "reason": "no agent reports from this host"
+   }
+  ],
+  "unattributed": [],
+  "attributed": [],
+  "claims": [
+   {
+    "id": "81d2e08137f33a087ec91f95e9058713",
+    "kind": "host",
+    "host": "host2",
+    "holder": {
+     "login": "sam",
+     "harness": "claude",
+     "session": "7f3a91c2-claude-session",
+     "effort": "E-BCB7774B8E"
+    },
+    "purpose": "release build",
+    "expires_at": 1795879800,
+    "state": "unknown",
+    "activity": []
+   }
+  ]
+ },
+ "prs": [
+  {
+   "repo": "acme/api",
+   "number": 1340,
+   "title": "store: migrate the segment index",
+   "head_ref": "claude/store",
+   "base_ref": "main",
+   "sha": "0000000000000000000000000000000000002289",
+   "author": "sam",
+   "owner": "claude",
+   "updated_ts": 1795873860,
+   "created_ts": 1795868280,
+   "conflict": false,
+   "draft": false,
+   "state": "offline",
+   "group": "attention",
+   "runs": [
+    {
+     "run_id": 8841,
+     "index": 8841,
+     "workflow": "ci.yml",
+     "event": "pull_request",
+     "status": "running",
+     "started": null,
+     "stopped": null,
+     "stages": 2,
+     "jobs": [
+      {
+       "job_id": 73,
+       "task_id": 9003,
+       "name": "heavy-test",
+       "status": "running",
+       "stage": 0
+      },
+      {
+       "job_id": 81,
+       "task_id": null,
+       "name": "store-integration",
+       "status": "waiting",
+       "stage": 0
+      },
+      {
+       "job_id": 82,
+       "task_id": null,
+       "name": "merge-gate",
+       "status": "blocked",
+       "stage": 1,
+       "needs": [
+        81
+       ]
+      }
+     ]
+    }
+   ],
+   "checks": {
+    "source": "no rule for main",
+    "passed": 0,
+    "total": 3,
+    "failed": 0,
+    "green": false
+   },
+   "counts": {
+    "running": 1,
+    "waiting": 1,
+    "blocked": 1
+   },
+   "jobs_total": 3,
+   "eta": null,
+   "focus": {
+    "job_id": 81,
+    "task_id": null,
+    "name": "store-integration",
+    "status": "waiting",
+    "runner": null,
+    "started": null,
+    "p50": null,
+    "class": "offline_only",
+    "reason": "all 1 eligible runners are offline or paused",
+    "slot_eta": null
+   },
+   "missing": [],
+   "approvals": {
+    "required": 0,
+    "given": null
+   },
+   "stages": 2,
+   "summary": "store-integration cannot start: all 1 eligible runners are offline or paused",
+   "effort_state": "mapped",
+   "efforts": [
+    {
+     "id": "E-0123456789"
+    }
+   ]
+  },
+  {
+   "repo": "acme/api",
+   "number": 1347,
+   "title": "store: compact on open",
+   "head_ref": "claude/store",
+   "base_ref": "main",
+   "sha": "000000000000000000000000000000000000228f",
+   "author": "sam",
+   "owner": "claude",
+   "updated_ts": 1795873860,
+   "created_ts": 1795868280,
+   "conflict": false,
+   "draft": false,
+   "state": "offline",
+   "group": "attention",
+   "runs": [
+    {
+     "run_id": 8847,
+     "index": 8847,
+     "workflow": "ci.yml",
+     "event": "pull_request",
+     "status": "running",
+     "started": null,
+     "stopped": null,
+     "stages": 1,
+     "jobs": [
+      {
+       "job_id": 72,
+       "task_id": 9002,
+       "name": "heavy-test",
+       "status": "running",
+       "stage": 0
+      },
+      {
+       "job_id": 84,
+       "task_id": null,
+       "name": "store-migrate",
+       "status": "waiting",
+       "stage": 0
+      }
+     ]
+    }
+   ],
+   "checks": {
+    "source": "no rule for main",
+    "passed": 0,
+    "total": 2,
+    "failed": 0,
+    "green": false
+   },
+   "counts": {
+    "running": 1,
+    "waiting": 1
+   },
+   "jobs_total": 2,
+   "eta": null,
+   "focus": {
+    "job_id": 84,
+    "task_id": null,
+    "name": "store-migrate",
+    "status": "waiting",
+    "runner": null,
+    "started": null,
+    "p50": null,
+    "class": "offline_only",
+    "reason": "all 1 eligible runners are offline or paused",
+    "slot_eta": null
+   },
+   "missing": [],
+   "approvals": {
+    "required": 0,
+    "given": null
+   },
+   "stages": 1,
+   "summary": "store-migrate cannot start: all 1 eligible runners are offline or paused",
+   "effort_state": "unlinked",
+   "efforts": []
+  },
+  {
+   "repo": "acme/website",
+   "number": 212,
+   "title": "website: store client",
+   "head_ref": "claude/website",
+   "base_ref": "main",
+   "sha": "0000000000000000000000000000000000000cf0",
+   "author": "sam",
+   "owner": "claude",
+   "updated_ts": 1795873860,
+   "created_ts": 1795868280,
+   "conflict": false,
+   "draft": false,
+   "state": "offline",
+   "group": "attention",
+   "runs": [
+    {
+     "run_id": 3312,
+     "index": 412,
+     "workflow": "ci.yml",
+     "event": "pull_request",
+     "status": "running",
+     "started": null,
+     "stopped": null,
+     "stages": 1,
+     "jobs": [
+      {
+       "job_id": 85,
+       "task_id": null,
+       "name": "store-integration",
+       "status": "waiting",
+       "stage": 0
+      }
+     ]
+    }
+   ],
+   "checks": {
+    "source": "no rule for main",
+    "passed": 0,
+    "total": 1,
+    "failed": 0,
+    "green": false
+   },
+   "counts": {
+    "waiting": 1
+   },
+   "jobs_total": 1,
+   "eta": null,
+   "focus": {
+    "job_id": 85,
+    "task_id": null,
+    "name": "store-integration",
+    "status": "waiting",
+    "runner": null,
+    "started": null,
+    "p50": null,
+    "class": "offline_only",
+    "reason": "all 1 eligible runners are offline or paused",
+    "slot_eta": null
+   },
+   "missing": [],
+   "approvals": {
+    "required": 0,
+    "given": null
+   },
+   "stages": 1,
+   "summary": "store-integration cannot start: all 1 eligible runners are offline or paused",
+   "effort_state": "unlinked",
+   "efforts": []
+  },
+  {
+   "repo": "acme/api",
+   "number": 1352,
+   "title": "dv: table helpers",
+   "head_ref": "claude/dv",
+   "base_ref": "main",
+   "sha": "0000000000000000000000000000000000002294",
+   "author": "sam",
+   "owner": "claude",
+   "updated_ts": 1795873860,
+   "created_ts": 1795868280,
+   "conflict": false,
+   "draft": false,
+   "state": "running",
+   "group": "ci",
+   "runs": [
+    {
+     "run_id": 8852,
+     "index": 8852,
+     "workflow": "ci.yml",
+     "event": "pull_request",
+     "status": "running",
+     "started": null,
+     "stopped": null,
+     "stages": 1,
+     "jobs": [
+      {
+       "job_id": 74,
+       "task_id": 9004,
+       "name": "heavy-test",
+       "status": "running",
+       "stage": 0
+      }
+     ]
+    }
+   ],
+   "checks": {
+    "source": "no rule for main",
+    "passed": 0,
+    "total": 1,
+    "failed": 0,
+    "green": false
+   },
+   "counts": {
+    "running": 1
+   },
+   "jobs_total": 1,
+   "eta": 364,
+   "focus": {
+    "job_id": 74,
+    "task_id": 9004,
+    "name": "heavy-test",
+    "status": "running",
+    "runner": "runner 60",
+    "started": 1795874820,
+    "p50": 1020,
+    "class": null,
+    "reason": null,
+    "slot_eta": null
+   },
+   "missing": [],
+   "approvals": {
+    "required": 0,
+    "given": null
+   },
+   "stages": 1,
+   "summary": "heavy-test running on runner 60 · 10m 56s of ~17m 00s",
+   "effort_state": "unlinked",
+   "efforts": []
+  },
+  {
+   "repo": "acme/api",
+   "number": 1351,
+   "title": "release: 0.42",
+   "head_ref": "claude/release",
+   "base_ref": "main",
+   "sha": "0000000000000000000000000000000000002293",
+   "author": "sam",
+   "owner": "claude",
+   "updated_ts": 1795873860,
+   "created_ts": 1795868280,
+   "conflict": false,
+   "draft": false,
+   "state": "running",
+   "group": "ci",
+   "runs": [
+    {
+     "run_id": 8851,
+     "index": 8851,
+     "workflow": "ci.yml",
+     "event": "pull_request",
+     "status": "running",
+     "started": null,
+     "stopped": null,
+     "stages": 1,
+     "jobs": [
+      {
+       "job_id": 71,
+       "task_id": 9001,
+       "name": "web-tests",
+       "status": "running",
+       "stage": 0
+      },
+      {
+       "job_id": 86,
+       "task_id": null,
+       "name": "release-compile",
+       "status": "waiting",
+       "stage": 0
+      }
+     ]
+    }
+   ],
+   "checks": {
+    "source": "no rule for main",
+    "passed": 0,
+    "total": 2,
+    "failed": 0,
+    "green": false
+   },
+   "counts": {
+    "running": 1,
+    "waiting": 1
+   },
+   "jobs_total": 2,
+   "eta": 1264,
+   "focus": {
+    "job_id": 86,
+    "task_id": null,
+    "name": "release-compile",
+    "status": "waiting",
+    "runner": null,
+    "started": null,
+    "p50": 900,
+    "class": "busy",
+    "reason": "all 2 usable eligible runners are busy",
+    "slot_eta": 1795875840
+   },
+   "missing": [],
+   "approvals": {
+    "required": 0,
+    "given": null
+   },
+   "stages": 1,
+   "summary": "release-compile waiting — BUSY: all 2 usable eligible runners are busy",
+   "effort_state": "unlinked",
+   "efforts": []
+  },
+  {
+   "repo": "acme/api",
+   "number": 1355,
+   "title": "fold: prove the landing",
+   "head_ref": "claude/fold",
+   "base_ref": "main",
+   "sha": "0000000000000000000000000000000000002297",
+   "author": "sam",
+   "owner": "claude",
+   "updated_ts": 1795873860,
+   "created_ts": 1795868280,
+   "conflict": false,
+   "draft": false,
+   "state": "running",
+   "group": "ci",
+   "runs": [
+    {
+     "run_id": 8855,
+     "index": 8855,
+     "workflow": "ci.yml",
+     "event": "pull_request",
+     "status": "running",
+     "started": null,
+     "stopped": null,
+     "stages": 1,
+     "jobs": [
+      {
+       "job_id": 83,
+       "task_id": null,
+       "name": "heavy-test",
+       "status": "waiting",
+       "stage": 0
+      }
+     ]
+    }
+   ],
+   "checks": {
+    "source": "no rule for main",
+    "passed": 0,
+    "total": 1,
+    "failed": 0,
+    "green": false
+   },
+   "counts": {
+    "waiting": 1
+   },
+   "jobs_total": 1,
+   "eta": 1384,
+   "focus": {
+    "job_id": 83,
+    "task_id": null,
+    "name": "heavy-test",
+    "status": "waiting",
+    "runner": null,
+    "started": null,
+    "p50": 1020,
+    "class": "busy",
+    "reason": "all 2 usable eligible runners are busy",
+    "slot_eta": 1795875840
+   },
+   "missing": [],
+   "approvals": {
+    "required": 0,
+    "given": null
+   },
+   "stages": 1,
+   "summary": "heavy-test waiting — BUSY: all 2 usable eligible runners are busy",
+   "effort_state": "unlinked",
+   "efforts": []
+  },
+  {
+   "repo": "acme/api",
+   "number": 1349,
+   "title": "android: assemble with the new toolchain",
+   "head_ref": "claude/android",
+   "base_ref": "main",
+   "sha": "0000000000000000000000000000000000002291",
+   "author": "sam",
+   "owner": "claude",
+   "updated_ts": 1795873860,
+   "created_ts": 1795868280,
+   "conflict": false,
+   "draft": false,
+   "state": "running",
+   "group": "ci",
+   "runs": [
+    {
+     "run_id": 8849,
+     "index": 8849,
+     "workflow": "ci.yml",
+     "event": "pull_request",
+     "status": "running",
+     "started": null,
+     "stopped": null,
+     "stages": 1,
+     "jobs": [
+      {
+       "job_id": 75,
+       "task_id": 9005,
+       "name": "rust-unit",
+       "status": "running",
+       "stage": 0
+      },
+      {
+       "job_id": 87,
+       "task_id": null,
+       "name": "android-assemble",
+       "status": "waiting",
+       "stage": 0
+      }
+     ]
+    }
+   ],
+   "checks": {
+    "source": "no rule for main",
+    "passed": 0,
+    "total": 2,
+    "failed": 0,
+    "green": false
+   },
+   "counts": {
+    "running": 1,
+    "waiting": 1
+   },
+   "jobs_total": 2,
+   "eta": null,
+   "focus": {
+    "job_id": 75,
+    "task_id": 9005,
+    "name": "rust-unit",
+    "status": "running",
+    "runner": "g-01",
+    "started": 1795875180,
+    "p50": 480,
+    "class": null,
+    "reason": null,
+    "slot_eta": null
+   },
+   "missing": [],
+   "approvals": {
+    "required": 0,
+    "given": null
+   },
+   "stages": 1,
+   "summary": "rust-unit running on g-01 · 4m 56s of ~8m 00s",
+   "effort_state": "unlinked",
+   "efforts": []
+  }
+ ],
+ "pr_efforts": {},
+ "effort_connection": {
+  "state": "disconnected",
+  "last_success": null,
+  "observed_at": null
+ },
+ "finished": [],
+ "finished_page": {
+  "limit": 25,
+  "total": 0,
+  "start": 0,
+  "end": 0,
+  "since": 1795873676,
+  "until": 1795875476,
+  "cursor": "eyJ2IjoxLCJzaW5jZSI6MTc5NTg3MzY3NiwidW50aWwiOjE3OTU4NzU0NzYsInNlcSI6MCwiYWZ0ZXIiOm51bGwsInEiOiIifQ",
+  "next_cursor": null
+ },
+ "audit": [
+  {
+   "ts": 1795875329,
+   "actor": "sam",
+   "action": "drain",
+   "target": "runner 60",
+   "reason": "kernel update",
+   "result": "host2: draining: marker written at /var/lib/plurx-runner-watchdog/paused/api-heavy-60; the runner stops once its current job is done"
+  },
+  {
+   "ts": 1795875320,
+   "actor": "sam",
+   "action": "drain",
+   "target": "runner 60",
+   "reason": "kernel update",
+   "result": "queued for host2"
+  },
+  {
+   "ts": 1795873200,
+   "actor": "sam",
+   "action": "drain",
+   "target": "g-03",
+   "reason": "kernel update",
+   "result": "host2: draining: marker written at /var/lib/plurx-runner-watchdog/paused/api-general-03; the runner stops once its current job is done"
+  },
+  {
+   "ts": 1795873191,
+   "actor": "sam",
+   "action": "drain",
+   "target": "g-03",
+   "reason": "kernel update",
+   "result": "queued for host2"
+  }
+ ],
+ "compile_guard": {
+  "max_waiting": 4,
+  "max_wait_minutes": 360,
+  "error": "no ci-fleet forge identity (lane.bot_token_file)"
+ },
+ "agents": {
+  "host1": {
+   "host": "host1",
+   "role": "host",
+   "age": 3
+  },
+  "host2": {
+   "host": "host2",
+   "role": "host",
+   "age": 3
+  },
+  "host3": {
+   "host": "host3",
+   "role": "host",
+   "age": 3
+  },
+  "rack1": {
+   "host": "rack1",
+   "role": "host",
+   "age": 3
+  },
+  "ws1": {
+   "host": "ws1",
+   "role": "host",
+   "age": 128
+  },
+  "api-heavy-60": {
+   "host": "host2",
+   "role": "guest",
+   "age": 0
+  }
+ },
+ "overflow": {
+  "state": "ok",
+  "live": true,
+  "reason": "",
+  "age": 0,
+  "host": "host3",
+  "runners": {
+   "gha-cloud-overflow-heavy-1": {
+    "cloud": true,
+    "instance_id": "heavy-1",
+    "provider": "aws",
+    "pool": "heavy",
+    "type": "r7a.xlarge",
+    "spot": false,
+    "zone": "us-east-1a",
+    "state": "busy",
+    "in_ledger": true
+   }
+  },
+  "jobs": {
+   "81": {
+    "cloud": false,
+    "text": "stays local: no overflow pool carries ci-nonvoter-store"
+   },
+   "83": {
+    "cloud": true,
+    "pool": "heavy",
+    "eta": 1795876076,
+    "held": "covered",
+    "text": "heavy: the scaler has not seen it yet; a VM after 10 min of waiting"
+   },
+   "84": {
+    "cloud": false,
+    "text": "stays local: no overflow pool carries ci-nonvoter-store"
+   },
+   "85": {
+    "cloud": false,
+    "text": "stays local: the overflow scaler serves only acme/api"
+   },
+   "86": {
+    "cloud": true,
+    "pool": "heavy",
+    "eta": 1795876076,
+    "held": "covered",
+    "text": "heavy: the scaler has not seen it yet; a VM after 10 min of waiting"
+   },
+   "87": {
+    "cloud": false,
+    "text": "stays local: no overflow pool carries general, incus, self-hosted"
+   }
+  }
+ },
+ "age": 4,
+ "fresh": true
+}

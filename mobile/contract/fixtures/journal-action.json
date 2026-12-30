@@ -1,0 +1,95 @@
+{
+ "schema_version": 1,
+ "journal_watermark": 21,
+ "oldest_available_seq": 1,
+ "oldest_available_at": 1795867680,
+ "retention_generation": 0,
+ "pending_journal_events": 0,
+ "journal_complete": true,
+ "retention_days": 90,
+ "events": [
+  {
+   "seq": 20,
+   "event_id": "1957a40e8dd31b917b121b8ff7424473c0b18efa463f040e8a354e812cc221b8",
+   "incident_id": null,
+   "action_id": "52c9b76ae2e12a945b3a5a89cad3eb60",
+   "command_id": "52c9b70c3372247b",
+   "kind": "agent_result_observed",
+   "observed_at": 1795875329,
+   "source_at": null,
+   "source_kind": "agent_reported",
+   "source_id": "host2",
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "correlation": "exact",
+    "provenance": "shared_token_agent_claim",
+    "reported": {
+     "action": "drain",
+     "id": "52c9b70c3372247b",
+     "result_digest": "3277ea2b89bdc24239062117c7d50ae541fc7dac42e6e20e4d60d2a3cf55702a",
+     "target": "runner 60"
+    },
+    "resource_outcome": "unverified"
+   }
+  },
+  {
+   "seq": 19,
+   "event_id": "66d665c28fe736f1ee55080acdc9b508",
+   "incident_id": null,
+   "action_id": "52c9b76ae2e12a945b3a5a89cad3eb60",
+   "command_id": "52c9b70c3372247b",
+   "kind": "control_offered_unacknowledged",
+   "observed_at": 1795875324,
+   "source_at": null,
+   "source_kind": "collector",
+   "source_id": "host2",
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "state": "offered_unacknowledged",
+    "verification": "unverified",
+    "version": 3
+   }
+  },
+  {
+   "seq": 18,
+   "event_id": "52c9b70c2cf268bc96035d52c92b285e",
+   "incident_id": null,
+   "action_id": "52c9b76ae2e12a945b3a5a89cad3eb60",
+   "command_id": "52c9b70c3372247b",
+   "kind": "control_queued_volatile",
+   "observed_at": 1795875320,
+   "source_at": null,
+   "source_kind": "operator",
+   "source_id": null,
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "state": "queued_volatile",
+    "verification": "unverified",
+    "version": 2
+   }
+  },
+  {
+   "seq": 17,
+   "event_id": "52c9b7660a2f4d9ba2ec66f0a389f9f6",
+   "incident_id": null,
+   "action_id": "52c9b76ae2e12a945b3a5a89cad3eb60",
+   "command_id": null,
+   "kind": "control_request_observed",
+   "observed_at": 1795875320,
+   "source_at": null,
+   "source_kind": "operator",
+   "source_id": null,
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "transport": "legacy_volatile"
+   }
+  }
+ ],
+ "truncated": false,
+ "next_cursor": null,
+ "frozen_max_seq": 21
+}

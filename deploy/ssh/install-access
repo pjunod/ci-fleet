@@ -1,0 +1,646 @@
+#!/usr/bin/env python3
+"""Brokered SSH access on a runner host: the installer's half (docs/OPERATIONS.md, cifleet/access_agent.py).
+
+deploy/install runs this as root, from the checkout:
+
+    install-access check  --users U1,U2 --ca CA.pub --shared-key SHARED.pub --break-glass BG.pub
+    install-access apply  --users U1,U2 --ca CA.pub --shared-key SHARED.pub --break-glass BG.pub
+    install-access remove
+
+``check`` validates the inputs and sshd's current configuration and changes nothing. ``apply`` then,
+each step idempotent (a rerun with nothing changed changes nothing and does not reload sshd):
+
+1. validates again (``check``);
+2. puts the break-glass key in each user's ``~/.ssh/authorized_keys`` if it is not there;
+3. writes the access directory: ``access.json``, ``ca.pub``, ``shared-keys.pub``, ``break-glass.pub``, and
+   ``users/<user>/{shared_keys,principals}`` in ``off`` mode when they are absent (the agent owns them after);
+4. installs the sshd fragment ``00-ci-fleet-access.conf`` and runs ``sshd -t``; on failure the previous
+   fragment (or none) is put back;
+5. checks with ``sshd -T`` that every user's sshd now reads the managed files (before any reload, so the
+   running sshd never takes an unverified configuration); on failure it is rolled back the same way;
+6. reloads sshd when the fragment changed;
+7. only then moves the shared key line(s) out of each user's ``~/.ssh/authorized_keys`` (matched by
+   fingerprint; every other byte kept) into ``<dir>/moved-from-<user>.authorized_keys``.
+
+``remove`` puts the moved lines back, takes the fragment out (``sshd -t``, reload) and removes the access
+directory. The break-glass key is never taken out of ``~/.ssh/authorized_keys``.
+
+Root never writes through a link a user planted: ``~`` and ``~/.ssh`` are opened without following
+symlinks and every file under them is opened relative to those descriptors.
+
+The environment overrides the host paths (tests point them at a fake root; the defaults are right for
+real hosts): CI_FLEET_ACCESS_DIR, CI_FLEET_SSHD, CI_FLEET_SSHD_CONFIG_D, CI_FLEET_SSHD_CONFIG (default: the
+sshd_config beside CI_FLEET_SSHD_CONFIG_D), CI_FLEET_SSH_RELOAD (a shell command run instead of the
+platform's reload), CI_FLEET_SSH_KEYGEN and CI_FLEET_ACCESS_HOMES (users' homes are HOMES/<user>, owned
+by the caller). Not run as root, it refuses unless CI_FLEET_ACCESS_DIR and CI_FLEET_ACCESS_HOMES are set.
+
+Python 3.9, standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import json
+import os
+from pathlib import Path
+import platform
+import pwd
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from cifleet.access import USER, AccessError, parse_public_key  # noqa: E402
+from cifleet.access_agent import ACCESS_DIR, expand, key_lines  # noqa: E402
+
+FRAGMENT = "00-ci-fleet-access.conf"
+TEMPLATE = Path(__file__).resolve().with_name("ci-fleet-access.conf.in")
+MAX_USERS = 8  # what the agent's manifest accepts
+SHARED_SUFFIX = " ci-fleet-shared-deploy-key"  # the agent's own off-mode line (access_agent.HostAccess._shared_text)
+PRINCIPALS = "# ci-fleet access: grants for {user}, rewritten by ci-fleet-agent (docs/OPERATIONS.md)\n"
+MOVED = "moved-from-{user}.authorized_keys"
+
+
+class Refused(Exception):
+    pass
+
+
+def say(message: str) -> None:
+    print("install: " + message, flush=True)
+
+
+def run(argv: list, timeout: int = 60) -> subprocess.CompletedProcess:
+    try:
+        return subprocess.run(argv, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return subprocess.CompletedProcess(argv, 127, "", str(error))
+
+
+def brief(done: subprocess.CompletedProcess) -> str:
+    return ((done.stderr or "").strip() or (done.stdout or "").strip() or f"exit {done.returncode}")[:300]
+
+
+class Host:
+    def __init__(self, env=os.environ):
+        self.is_mac = platform.system() == "Darwin"
+        self.root = os.geteuid() == 0
+        self.dir = Path(env.get("CI_FLEET_ACCESS_DIR") or ACCESS_DIR)
+        self.sshd = env.get("CI_FLEET_SSHD") or "/usr/sbin/sshd"
+        self.config_d = Path(env.get("CI_FLEET_SSHD_CONFIG_D") or "/etc/ssh/sshd_config.d")
+        self.config = Path(env.get("CI_FLEET_SSHD_CONFIG") or self.config_d.parent / "sshd_config")
+        self.fragment = self.config_d / FRAGMENT
+        self.reload_command = env.get("CI_FLEET_SSH_RELOAD")
+        self.keygen = env.get("CI_FLEET_SSH_KEYGEN") or "ssh-keygen"
+        self.homes = env.get("CI_FLEET_ACCESS_HOMES")
+        if not self.root and not (env.get("CI_FLEET_ACCESS_DIR") and self.homes):
+            raise Refused("brokered access needs root: the agent manages root-owned files for sshd")
+        self.ca_path = f"{self.dir}/ca.pub"
+        self.principals_path = f"{self.dir}/users/%u/principals"
+        self.keys_path = f"{self.dir}/users/%u/shared_keys"
+
+    # -- accounts and sshd ------------------------------------------------------------
+    def account(self, user: str) -> tuple:
+        """(home, uid, gid) of a login user."""
+        if self.homes:
+            home = Path(self.homes) / user
+            if not home.is_dir():
+                raise Refused(f"no such user {user}")
+            return str(home), os.getuid(), os.getgid()
+        try:
+            entry = pwd.getpwnam(user)
+        except KeyError:
+            raise Refused(f"no such user {user}") from None
+        return entry.pw_dir, entry.pw_uid, entry.pw_gid
+
+    def effective(self, user: str, config: Path | None = None) -> dict:
+        """sshd's effective configuration for a login by `user` (the first value of each keyword)."""
+        done = run([self.sshd, "-f", str(config or self.config), "-T", "-C",
+                    f"user={user},host=localhost,addr=127.0.0.1"])
+        if done.returncode:
+            raise Refused(f"sshd -T for {user} failed: {brief(done)}")
+        conf = {}
+        for line in done.stdout.splitlines():
+            key, _, value = line.partition(" ")
+            conf.setdefault(key.lower(), value.strip())
+        return conf
+
+    def test_config(self, config: Path | None = None) -> subprocess.CompletedProcess:
+        return run([self.sshd, "-f", str(config or self.config), "-t"])
+
+    def check_include(self) -> None:
+        """sshd_config must include the fragment before any Match block: the first value of a keyword wins."""
+        try:
+            lines = self.config.read_text().splitlines()
+        except (OSError, UnicodeDecodeError) as error:
+            raise Refused(f"cannot read {self.config}: {error}") from None
+        for raw in lines:
+            words = raw.strip().split()
+            if not words or words[0].startswith("#"):
+                continue
+            keyword = words[0].lower()
+            if keyword == "match":
+                break
+            if keyword == "include":
+                for pattern in words[1:]:
+                    if not pattern.startswith("/"):
+                        pattern = str(self.config.parent / pattern)
+                    if fnmatch.fnmatchcase(str(self.fragment), pattern):
+                        return
+        raise Refused(f"{self.config} does not Include {self.config_d}/* ahead of its other settings "
+                      f"(Ubuntu and macOS ship that line first); add it, or configure sshd by hand (docs/OPERATIONS.md)")
+
+    def reload(self) -> None:
+        if self.reload_command:
+            done = run(["sh", "-c", self.reload_command])
+            if done.returncode:
+                raise Refused(f"reloading sshd failed: {brief(done)}")
+            say("reloaded sshd")
+            return
+        if self.is_mac:
+            say("sshd: launchd starts it for each connection, so no reload is needed")
+            return
+        exists = [u for u in ("ssh.service", "sshd.service") if run(["systemctl", "cat", u]).returncode == 0]
+        for unit in exists:
+            if run(["systemctl", "is-active", "--quiet", unit]).returncode == 0:
+                done = run(["systemctl", "reload", unit])
+                if done.returncode:
+                    raise Refused(f"systemctl reload {unit} failed: {brief(done)}")
+                say(f"reloaded {unit}")
+                return
+        if run(["systemctl", "is-active", "--quiet", "ssh.socket"]).returncode == 0:
+            say("sshd is socket-activated and not running: the next connection reads the new configuration")
+            return
+        if not exists:
+            raise Refused("found neither ssh.service nor sshd.service to reload")
+        done = run(["systemctl", "reload-or-restart", exists[0]])
+        if done.returncode:
+            raise Refused(f"systemctl reload-or-restart {exists[0]} failed: {brief(done)}")
+        say(f"reloaded {exists[0]}")
+
+
+# -- files ----------------------------------------------------------------------------
+def write_file(host: Host, path: Path, data: bytes, mode: int) -> bool:
+    """Atomically make `path` hold `data`, root-owned with `mode`; False when it already does."""
+    try:
+        info = path.lstat()
+        if (stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == mode and (not host.root or info.st_uid == 0)
+                and path.read_bytes() == data):
+            return False
+    except OSError:
+        pass
+    fd, name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".partial", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "wb") as out:
+            os.fchmod(out.fileno(), mode)
+            if host.root:
+                os.fchown(out.fileno(), 0, 0)
+            out.write(data)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(name, path)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
+    return True
+
+
+def ensure_dir(host: Host, path: Path, mode: int = 0o755) -> bool:
+    changed = False
+    if not path.exists() and not path.is_symlink():
+        path.mkdir(mode=mode, parents=True)
+        changed = True
+    info = path.lstat()
+    if not stat.S_ISDIR(info.st_mode):
+        raise Refused(f"{path} is not a directory")
+    if host.root and (info.st_uid, info.st_gid) != (0, 0):
+        os.chown(path, 0, 0)
+        changed = True
+    if stat.S_IMODE(info.st_mode) != mode:
+        os.chmod(path, mode)
+        changed = True
+    return changed
+
+
+def ensure_traversable(host: Host) -> None:
+    """sshd opens AuthorizedKeysFile and AuthorizedPrincipalsFile as the login user: every directory above the
+    access directory must let others through. The default, /etc/ssh/ci-fleet, sits under /etc/ssh (0755), so no
+    directory's mode is changed; one that does not let others through is refused."""
+    for above in host.dir.parents:
+        info = above.stat()  # (a directory a login user owns lets that user through anyway)
+        if info.st_uid == 0 and not stat.S_IMODE(info.st_mode) & 0o001:
+            raise Refused(f"{above} does not let other users through, and sshd reads the access files as the user")
+
+
+class UserSsh:
+    """A user's ~/.ssh, opened without following symlinks; its files are opened relative to it."""
+
+    FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+
+    def __init__(self, host: Host, user: str, create: bool):
+        self.host, self.user = host, user
+        self.home, self.uid, self.gid = host.account(user)
+        self.fd = None
+        try:
+            home_fd = os.open(self.home, self.FLAGS)
+        except OSError as error:
+            raise Refused(f"cannot open {user}'s home {self.home}: {error.strerror}") from None
+        try:
+            try:
+                self.fd = os.open(".ssh", self.FLAGS, dir_fd=home_fd)
+            except FileNotFoundError:
+                if not create:
+                    return
+                os.mkdir(".ssh", 0o700, dir_fd=home_fd)
+                if host.root:
+                    os.chown(".ssh", self.uid, self.gid, dir_fd=home_fd, follow_symlinks=False)
+                self.fd = os.open(".ssh", self.FLAGS, dir_fd=home_fd)
+            except OSError as error:
+                raise Refused(f"{self.home}/.ssh is not a plain directory ({error.strerror})") from None
+            if os.fstat(self.fd).st_uid not in (self.uid, 0):
+                raise Refused(f"{self.home}/.ssh is not owned by {user}")
+        finally:
+            os.close(home_fd)
+
+    @property
+    def path(self) -> str:
+        return os.path.join(self.home, ".ssh", "authorized_keys")
+
+    def read(self) -> tuple:
+        """(bytes, stat) of authorized_keys, or (None, None) when there is none."""
+        if self.fd is None:
+            return None, None
+        try:
+            fd = os.open("authorized_keys", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self.fd)
+        except FileNotFoundError:
+            return None, None
+        except OSError as error:
+            raise Refused(f"{self.path} is not a plain file ({error.strerror})") from None
+        with os.fdopen(fd, "rb") as source:
+            info = os.fstat(source.fileno())
+            if not stat.S_ISREG(info.st_mode):
+                raise Refused(f"{self.path} is not a plain file")
+            return source.read(), info
+
+    def write(self, data: bytes, like) -> None:
+        """Replace authorized_keys atomically, keeping its owner and mode (a new one: the user's, 0600)."""
+        mode = stat.S_IMODE(like.st_mode) if like else 0o600
+        owner = (like.st_uid, like.st_gid) if like else (self.uid, self.gid)
+        name = f".authorized_keys.ci-fleet.{os.getpid()}"
+        fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=self.fd)
+        try:
+            with os.fdopen(fd, "wb") as out:
+                os.fchmod(out.fileno(), mode)
+                if self.host.root:
+                    os.fchown(out.fileno(), *owner)
+                out.write(data)
+                out.flush()
+                os.fsync(out.fileno())
+            os.replace(name, "authorized_keys", src_dir_fd=self.fd, dst_dir_fd=self.fd)
+        except BaseException:
+            try:
+                os.unlink(name, dir_fd=self.fd)
+            except OSError:
+                pass
+            raise
+
+    def close(self) -> None:
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+
+
+def fingerprints(data: bytes) -> set:
+    return {k["fingerprint"] for k in key_lines(data.decode(errors="replace"))}
+
+
+# -- inputs -----------------------------------------------------------------------------
+def load_keys(host: Host, path: str, what: str) -> list:
+    """Every key in a public key file, checked by our parser and by ssh-keygen -l."""
+    try:
+        text = Path(path).read_text()
+    except (OSError, UnicodeDecodeError) as error:
+        raise Refused(f"cannot read the {what} file {path}: {error}") from None
+    if "PRIVATE KEY" in text:
+        raise Refused(f"{path} holds a private key: give the {what}'s public half (the .pub file)")
+    keys = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        try:
+            key = parse_public_key(line)
+        except AccessError as error:
+            raise Refused(f"{path} ({what}): {error}") from None
+        keys.append(dict(key, text=line))
+    if not keys:
+        raise Refused(f"{path} holds no {what} public key")
+    done = run([host.keygen, "-l", "-E", "sha256", "-f", path])
+    printed = {word for line in done.stdout.splitlines() for word in line.split() if word.startswith("SHA256:")}
+    if done.returncode or printed != {k["fingerprint"] for k in keys}:
+        raise Refused(f"ssh-keygen -l does not read {path} as the {what}'s public key(s): {brief(done)}")
+    return keys
+
+
+def parse_users(value: str) -> list:
+    users = [u for u in (value or "").split(",") if u]
+    if not users or len(users) > MAX_USERS or len(set(users)) != len(users):
+        raise Refused(f"--access-users is 1 to {MAX_USERS} distinct login users, comma-separated")
+    for user in users:
+        if not USER.fullmatch(user):
+            raise Refused(f"{user!r} is not a login user name")
+    return users
+
+
+def preflight(host: Host, users: list) -> list:
+    """sshd's configuration must leave the CA, principals and keys files to us. Returns the AuthorizedKeysFile
+    paths sshd reads today, which the fragment keeps (ours, from an earlier run, left out)."""
+    host.check_include()
+    bases = {}
+    for user in users:
+        home, uid, _ = host.account(user)
+        conf = host.effective(user)
+        ca = conf.get("trustedusercakeys", "none")
+        if ca not in ("none", host.ca_path):
+            raise Refused(f"sshd already trusts the user CA file {ca} for {user}; reconcile it by hand first")
+        principals = conf.get("authorizedprincipalsfile", "none")
+        if principals not in ("none", host.principals_path, host.principals_path.replace("%u", user)):
+            raise Refused(f"sshd already reads AuthorizedPrincipalsFile {principals} for {user}; reconcile it first")
+        if conf.get("authorizedprincipalscommand", "none") != "none":
+            raise Refused(f"sshd runs an AuthorizedPrincipalsCommand for {user}; brokered access cannot share it")
+        if conf.get("pubkeyauthentication") != "yes":
+            raise Refused(f"sshd has public-key authentication off for {user}")
+        ours = {host.keys_path, host.keys_path.replace("%u", user)}
+        base = [p for p in conf.get("authorizedkeysfile", "none").split() if p not in ours and p != "none"]
+        own = os.path.join(home, ".ssh", "authorized_keys")
+        if own not in [expand(p, user, home, uid) for p in base]:
+            raise Refused(f"sshd does not read {own} for {user} (AuthorizedKeysFile {' '.join(base) or 'none'}), "
+                          f"and the break-glass key goes there")
+        bases[user] = tuple(base)
+    if len(set(bases.values())) != 1:
+        raise Refused("sshd reads different AuthorizedKeysFile lists for " + ", ".join(users) +
+                      " (a Match block), so one fragment cannot keep them all; configure sshd by hand")
+    return list(next(iter(bases.values())))
+
+
+def gather(host: Host, args) -> dict:
+    users = parse_users(args.users)
+    inputs = {"users": users, "ca": load_keys(host, args.ca, "CA"),
+              "shared": load_keys(host, args.shared_key, "shared deploy key"),
+              "break_glass": load_keys(host, args.break_glass, "break-glass key")}
+    shared = {k["fingerprint"] for k in inputs["shared"]}
+    if shared & {k["fingerprint"] for k in inputs["break_glass"]}:
+        raise Refused("the break-glass key is the shared deploy key: enforce would lock it out too")
+    for user in users:
+        host.account(user)
+    for saved in sorted(host.dir.glob(MOVED.format(user="*"))):
+        user = saved.name[len("moved-from-"):-len(".authorized_keys")]
+        if user not in users:
+            raise Refused(f"{saved} holds {user}'s shared key lines; keep {user} in --access-users "
+                          f"or run --remove-access first")
+    inputs["base"] = preflight(host, users)
+    return inputs
+
+
+# -- apply ------------------------------------------------------------------------------
+def ensure_break_glass(host: Host, user: str, keys: list) -> bool:
+    ssh = UserSsh(host, user, create=True)
+    try:
+        data, info = ssh.read()
+        present = fingerprints(data or b"")
+        missing = [k for k in keys if k["fingerprint"] not in present]
+        if not missing:
+            return False
+        out = data or b""
+        if out and not out.endswith(b"\n"):
+            out += b"\n"
+        out += "".join(k["text"] + "\n" for k in missing).encode()
+        ssh.write(out, info)
+        say(f"added the break-glass key to {ssh.path}")
+        return True
+    finally:
+        ssh.close()
+
+
+def write_access_dir(host: Host, inputs: dict) -> bool:
+    def lines(keys):
+        return "".join(k["text"] + "\n" for k in keys).encode()
+    ensure_traversable(host)
+    changed = ensure_dir(host, host.dir)
+    changed |= write_file(host, host.dir / "access.json",
+                          (json.dumps({"schema": 1, "users": inputs["users"]}) + "\n").encode(), 0o644)
+    changed |= write_file(host, host.dir / "ca.pub", lines(inputs["ca"]), 0o644)
+    changed |= write_file(host, host.dir / "shared-keys.pub", lines(inputs["shared"]), 0o644)
+    changed |= write_file(host, host.dir / "break-glass.pub", lines(inputs["break_glass"]), 0o644)
+    changed |= ensure_dir(host, host.dir / "users")
+    shared = "".join(k["line"] + SHARED_SUFFIX + "\n" for k in inputs["shared"]).encode()
+    for user in inputs["users"]:
+        folder = host.dir / "users" / user
+        changed |= ensure_dir(host, folder)
+        # off mode, today's behaviour; after this the agent rewrites both on every report.
+        for name, data in (("shared_keys", shared), ("principals", PRINCIPALS.format(user=user).encode())):
+            if not (folder / name).exists():
+                changed |= write_file(host, folder / name, data, 0o644)
+    return changed
+
+
+def put_back(host: Host, previous) -> None:
+    if previous is None:
+        if host.fragment.exists() or host.fragment.is_symlink():
+            host.fragment.unlink()
+    else:
+        write_file(host, host.fragment, previous, 0o644)
+
+
+def fragment_text(host: Host, base: list) -> bytes:
+    return (TEMPLATE.read_text().replace("@DIR@", str(host.dir))
+            .replace("@AUTHORIZED_KEYS@", " ".join(base))).encode()
+
+
+def validate_candidate(host: Host, data: bytes, users: list) -> None:
+    """sshd -t and sshd -T on the configuration as it would be, before the fragment is anywhere sshd reads.
+
+    On macOS launchd starts sshd per connection (and a socket-activated Linux sshd may not be running), so a
+    fragment is live the moment it lands in sshd_config.d. The candidate is checked through a temporary
+    configuration that includes it ahead of the real one (the first value of a keyword wins), which still
+    includes everything else sshd reads.
+    """
+    with tempfile.TemporaryDirectory(prefix=".candidate-", dir=host.dir) as scratch:
+        candidate, wrapper = Path(scratch) / FRAGMENT, Path(scratch) / "sshd_config"
+        candidate.write_bytes(data)
+        wrapper.write_text(f"Include {candidate}\nInclude {host.config}\n")
+        done = host.test_config(wrapper)
+        if done.returncode:
+            raise Refused(f"sshd -t refused the access fragment ({brief(done)}); nothing was installed")
+        verify(host, users, wrapper)
+
+
+def install_fragment(host: Host, base: list) -> tuple:
+    """(changed, previous content or None). Refused, with the previous fragment back, when sshd -t fails."""
+    data = fragment_text(host, base)
+    previous = host.fragment.read_bytes() if host.fragment.exists() else None
+    if previous == data:
+        return False, previous
+    host.config_d.mkdir(mode=0o755, parents=True, exist_ok=True)
+    write_file(host, host.fragment, data, 0o644)  # its temporary name starts with a dot: no Include glob reads it
+    done = host.test_config()
+    if done.returncode:
+        put_back(host, previous)
+        raise Refused(f"sshd -t refused the access fragment ({brief(done)}); put back the previous configuration")
+    return True, previous
+
+
+def verify(host: Host, users: list, config: Path | None = None) -> None:
+    for user in users:
+        home, uid, _ = host.account(user)
+        conf = host.effective(user, config)
+        keys = [expand(p, user, home, uid) for p in conf.get("authorizedkeysfile", "").split()]
+        if (f"{host.dir}/users/{user}/shared_keys" not in keys
+                or expand(conf.get("authorizedprincipalsfile", ""), user, home, uid)
+                != f"{host.dir}/users/{user}/principals"
+                or conf.get("trustedusercakeys") != host.ca_path):
+            raise Refused(f"sshd -T for {user} does not show the access fragment in effect (authorizedkeysfile "
+                          f"{conf.get('authorizedkeysfile')}, authorizedprincipalsfile "
+                          f"{conf.get('authorizedprincipalsfile')}): another setting wins; rolled back")
+
+
+def move_shared(host: Host, user: str, shared: set) -> bool:
+    ssh = UserSsh(host, user, create=False)
+    try:
+        data, info = ssh.read()
+        if not data:
+            return False
+        kept, moved = [], []
+        for line in data.splitlines(keepends=True):
+            (moved if fingerprints(line) & shared else kept).append(line)
+        if not moved:
+            return False
+        saved = host.dir / MOVED.format(user=user)
+        old = saved.read_bytes() if saved.exists() else b""
+        known = set(old.splitlines())
+        merged = old + b"".join(line.rstrip(b"\r\n") + b"\n" for line in moved
+                                if line.rstrip(b"\r\n") not in known)
+        write_file(host, saved, merged, 0o600)  # saved first: the lines are never only in memory
+        ssh.write(b"".join(kept), info)
+        say(f"moved {len(moved)} shared key line(s) out of {ssh.path} (kept in {saved})")
+        return True
+    finally:
+        ssh.close()
+
+
+def apply(host: Host, args) -> None:
+    inputs = gather(host, args)
+    created = not host.dir.exists()
+    changed = False
+    for user in inputs["users"]:
+        changed |= ensure_break_glass(host, user, inputs["break_glass"])
+    try:
+        changed |= write_access_dir(host, inputs)
+        validate_candidate(host, fragment_text(host, inputs["base"]), inputs["users"])
+        fragment_changed, previous = install_fragment(host, inputs["base"])
+        reloading = False
+        try:
+            verify(host, inputs["users"])
+            if fragment_changed:
+                reloading = True
+                host.reload()
+        except Refused:
+            if fragment_changed:
+                put_back(host, previous)
+            if reloading:  # a failed reload may have half-happened: load what is back on disk
+                try:
+                    host.reload()
+                except Refused as error:
+                    say(f"warning: {error}")
+            raise
+    except Refused:
+        if created and host.dir.exists():
+            shutil.rmtree(host.dir)
+        raise
+    changed |= fragment_changed
+    shared = {k["fingerprint"] for k in inputs["shared"]}
+    for user in inputs["users"]:
+        changed |= move_shared(host, user, shared)
+    say(f"brokered access is configured for {', '.join(inputs['users'])} in {host.dir} (mode off until the "
+        f"collector says otherwise); CA " + ", ".join(k["fingerprint"] for k in inputs["ca"])
+        + ("" if changed else "; nothing changed"))
+
+
+# -- remove -----------------------------------------------------------------------------
+def remove(host: Host) -> None:
+    try:
+        users = json.loads((host.dir / "access.json").read_text()).get("users") or []
+    except (OSError, ValueError, AttributeError):
+        users = []
+    did = False
+    for saved in sorted(host.dir.glob(MOVED.format(user="*"))):
+        user = saved.name[len("moved-from-"):-len(".authorized_keys")]
+        if not USER.fullmatch(user):
+            continue
+        lines = [line for line in saved.read_bytes().splitlines(keepends=True) if fingerprints(line)]
+        ssh = UserSsh(host, user, create=True)
+        try:
+            data, info = ssh.read()
+            present = fingerprints(data or b"")
+            back = [line for line in lines if not fingerprints(line) & present]
+            if back:
+                out = data or b""
+                if out and not out.endswith(b"\n"):
+                    out += b"\n"
+                ssh.write(out + b"".join(back), info)
+                say(f"put {len(back)} shared key line(s) back in {ssh.path}")
+        finally:
+            ssh.close()
+        did = True
+    if host.fragment.exists() or host.fragment.is_symlink():
+        previous = host.fragment.read_bytes()
+        host.fragment.unlink()
+        done = host.test_config()
+        if done.returncode:
+            put_back(host, previous)
+            raise Refused(f"sshd -t fails without the access fragment ({brief(done)}); left it in place")
+        host.reload()
+        say(f"removed {host.fragment}")
+        did = True
+    if host.dir.exists():
+        if not (host.dir / "access.json").exists():
+            raise Refused(f"{host.dir} holds no access.json, so it is not an access directory; not removing it")
+        shutil.rmtree(host.dir)
+        say(f"removed {host.dir}")
+        did = True
+    for user in users:
+        say(f"the break-glass key stays in {user}'s ~/.ssh/authorized_keys; take it out by hand if it should go")
+    if not did:
+        say("brokered access is not configured here; nothing to remove")
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("action", choices=("check", "apply", "remove"))
+    parser.add_argument("--users")
+    parser.add_argument("--ca")
+    parser.add_argument("--shared-key")
+    parser.add_argument("--break-glass")
+    args = parser.parse_args(argv)
+    if args.action != "remove" and not (args.users and args.ca and args.shared_key and args.break_glass):
+        parser.error("check and apply need --users, --ca, --shared-key and --break-glass")
+    try:
+        host = Host()
+        if args.action == "check":
+            gather(host, args)
+            say("brokered access: the keys and sshd's configuration check out")
+        elif args.action == "apply":
+            apply(host, args)
+        else:
+            remove(host)
+    except Refused as error:
+        print(f"install: access: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

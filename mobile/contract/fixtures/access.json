@@ -1,0 +1,105 @@
+{
+ "schema_version": 1,
+ "now": 1795875480,
+ "fleet": {
+  "mode": "off",
+  "set_by": null,
+  "reason": null,
+  "set_at": null
+ },
+ "generation": 0,
+ "overrides": {},
+ "ca": {
+  "fingerprint": null,
+  "signing": "no CA key: install the collector with --ssh-ca (docs/ACCESS.md)"
+ },
+ "hosts": [
+  {
+   "host": "host1",
+   "mode": {
+    "wanted": "off",
+    "override": "follow"
+   },
+   "shared_key_sessions_24h": 0,
+   "shared_key_sources_24h": [],
+   "other_key_sessions_24h": 0,
+   "grants": 0,
+   "break_glass_login_check": null,
+   "agent": "not_reported",
+   "ca_trusted": null,
+   "problems": [
+    "the agent does not report access: it predates brokering, or the host is not installed with --access"
+   ]
+  },
+  {
+   "host": "host2",
+   "mode": {
+    "wanted": "off",
+    "override": "follow"
+   },
+   "shared_key_sessions_24h": 0,
+   "shared_key_sources_24h": [],
+   "other_key_sessions_24h": 0,
+   "grants": 0,
+   "break_glass_login_check": null,
+   "agent": "not_reported",
+   "ca_trusted": null,
+   "problems": [
+    "the agent does not report access: it predates brokering, or the host is not installed with --access"
+   ]
+  },
+  {
+   "host": "host3",
+   "mode": {
+    "wanted": "off",
+    "override": "follow"
+   },
+   "shared_key_sessions_24h": 0,
+   "shared_key_sources_24h": [],
+   "other_key_sessions_24h": 0,
+   "grants": 0,
+   "break_glass_login_check": null,
+   "agent": "not_reported",
+   "ca_trusted": null,
+   "problems": [
+    "the agent does not report access: it predates brokering, or the host is not installed with --access"
+   ]
+  },
+  {
+   "host": "rack1",
+   "mode": {
+    "wanted": "off",
+    "override": "follow"
+   },
+   "shared_key_sessions_24h": 0,
+   "shared_key_sources_24h": [],
+   "other_key_sessions_24h": 0,
+   "grants": 0,
+   "break_glass_login_check": null,
+   "agent": "not_reported",
+   "ca_trusted": null,
+   "problems": [
+    "the agent does not report access: it predates brokering, or the host is not installed with --access"
+   ]
+  },
+  {
+   "host": "ws1",
+   "mode": {
+    "wanted": "off",
+    "override": "follow"
+   },
+   "shared_key_sessions_24h": 0,
+   "shared_key_sources_24h": [],
+   "other_key_sessions_24h": 0,
+   "grants": 0,
+   "break_glass_login_check": null,
+   "agent": "not_reported",
+   "ca_trusted": null,
+   "problems": [
+    "the agent does not report access: it predates brokering, or the host is not installed with --access"
+   ]
+  }
+ ],
+ "collector_down": "If ci-fleetd is down or unreachable: certificates already issued stay valid until they expire; no new grants are issued; each host keeps the mode it last applied; the break-glass key reaches every host under every mode, because it lives in the user's own authorized_keys, which no mode touches.",
+ "advisory": "Readiness never blocks a mode change; it says what would break."
+}

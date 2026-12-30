@@ -1,0 +1,55 @@
+{
+ "ledger": "available",
+ "complete": false,
+ "hosts": [
+  {
+   "host": "host1",
+   "coverage": "not_reported",
+   "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+   "agent": "host1"
+  },
+  {
+   "host": "host2",
+   "coverage": "not_reported",
+   "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+   "agent": "host2"
+  },
+  {
+   "host": "host3",
+   "coverage": "not_reported",
+   "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+   "agent": "host3"
+  },
+  {
+   "host": "rack1",
+   "coverage": "not_reported",
+   "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+   "agent": "rack1"
+  },
+  {
+   "host": "ws1",
+   "coverage": "no_agent",
+   "reason": "no agent reports from this host"
+  }
+ ],
+ "unattributed": [],
+ "attributed": [],
+ "claims": [
+  {
+   "id": "81d2e08137f33a087ec91f95e9058713",
+   "kind": "host",
+   "host": "host2",
+   "holder": {
+    "login": "sam",
+    "harness": "claude",
+    "session": "7f3a91c2-claude-session",
+    "effort": "E-BCB7774B8E"
+   },
+   "purpose": "release build",
+   "expires_at": 1795879800,
+   "state": "unknown",
+   "activity": []
+  }
+ ],
+ "generated": 1795875476
+}

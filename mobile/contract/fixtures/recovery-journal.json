@@ -1,0 +1,251 @@
+{
+ "schema_version": 1,
+ "journal_watermark": 41,
+ "oldest_available_seq": 1,
+ "oldest_available_at": 1795867680,
+ "retention_generation": 0,
+ "pending_journal_events": 0,
+ "journal_complete": true,
+ "retention_days": 90,
+ "events": [
+  {
+   "seq": 40,
+   "event_id": "100db1f687e9d220cfd5f872fb95c97f",
+   "incident_id": null,
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "kind": "guarded_postcondition_observed",
+   "observed_at": 1795875476,
+   "source_at": null,
+   "source_kind": "collector",
+   "source_id": null,
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "cause": null,
+    "current_evidence": "not_available",
+    "level": "unverified",
+    "pickup_status": null,
+    "service_observed_at": null
+   }
+  },
+  {
+   "seq": 39,
+   "event_id": "ae96da58865a2a3e0ff7c40d11f034d4",
+   "incident_id": null,
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "kind": "guarded_postcondition_observed",
+   "observed_at": 1795875473,
+   "source_at": null,
+   "source_kind": "collector",
+   "source_id": null,
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "cause": null,
+    "current_evidence": "unknown",
+    "level": "unverified",
+    "pickup_status": null,
+    "service_observed_at": null
+   }
+  },
+  {
+   "seq": 38,
+   "event_id": "2db136a510cd2412b8097141b3cf0514",
+   "incident_id": null,
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "kind": "guarded_terminal_acknowledged",
+   "observed_at": 1795875473,
+   "source_at": null,
+   "source_kind": "owner",
+   "source_id": "rack1-owner",
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "state": "owner_reported",
+    "verification": "unverified",
+    "version": 10
+   }
+  },
+  {
+   "seq": 36,
+   "event_id": "139c93207f7dcaefeda54f6e28b0f89f",
+   "incident_id": null,
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "kind": "guarded_postcondition_observed",
+   "observed_at": 1795875412,
+   "source_at": null,
+   "source_kind": "collector",
+   "source_id": null,
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "cause": null,
+    "current_evidence": "not_available",
+    "level": "unverified",
+    "pickup_status": null,
+    "service_observed_at": null
+   }
+  },
+  {
+   "seq": 34,
+   "event_id": "fd297c8aae433d849950f030ae276d6c",
+   "incident_id": null,
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "kind": "guarded_postcondition_observed",
+   "observed_at": 1795875412,
+   "source_at": null,
+   "source_kind": "collector",
+   "source_id": null,
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "cause": null,
+    "current_evidence": "unknown",
+    "level": "unverified",
+    "pickup_status": null,
+    "service_observed_at": null
+   }
+  },
+  {
+   "seq": 33,
+   "event_id": "733171b53cffeaae8a356d29f3c7410c",
+   "incident_id": null,
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "kind": "guarded_terminal_disposition",
+   "observed_at": 1795875369,
+   "source_at": null,
+   "source_kind": "collector",
+   "source_id": null,
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "state": "owner_reported",
+    "verification": "unverified",
+    "version": 7
+   }
+  },
+  {
+   "seq": 32,
+   "event_id": "5b248874c49383a3155004bdec13c10d",
+   "incident_id": null,
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "kind": "guarded_owner_receipt",
+   "observed_at": 1795875369,
+   "source_at": null,
+   "source_kind": "owner",
+   "source_id": "rack1-owner",
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "state": "owner_reported",
+    "verification": "unverified",
+    "version": 6
+   }
+  },
+  {
+   "seq": 31,
+   "event_id": "b76a058b27869029b7fcf64658ce0369",
+   "incident_id": null,
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "kind": "guarded_claim_committed",
+   "observed_at": 1795875365,
+   "source_at": null,
+   "source_kind": "collector",
+   "source_id": null,
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "state": "claimed",
+    "verification": "unverified",
+    "version": 5
+   }
+  },
+  {
+   "seq": 30,
+   "event_id": "1b775de56f6a571088ebc874255960ee",
+   "incident_id": null,
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "kind": "guarded_owner_receipt",
+   "observed_at": 1795875365,
+   "source_at": null,
+   "source_kind": "owner",
+   "source_id": "rack1-owner",
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "state": "received",
+    "verification": "unverified",
+    "version": 4
+   }
+  },
+  {
+   "seq": 29,
+   "event_id": "d43cdf6cf2606176fdb7966be5c6b860",
+   "incident_id": null,
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "kind": "guarded_postcondition_observed",
+   "observed_at": 1795875364,
+   "source_at": null,
+   "source_kind": "collector",
+   "source_id": null,
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "cause": null,
+    "current_evidence": "not_available",
+    "level": "unverified",
+    "pickup_status": null,
+    "service_observed_at": null
+   }
+  },
+  {
+   "seq": 28,
+   "event_id": "cec5b6ed169c1394d3de10030984dc47",
+   "incident_id": null,
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "kind": "guarded_offer_committed",
+   "observed_at": 1795875364,
+   "source_at": null,
+   "source_kind": "collector",
+   "source_id": null,
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "state": "offered",
+    "verification": "unverified",
+    "version": 2
+   }
+  },
+  {
+   "seq": 27,
+   "event_id": "7d41e0c1376d8f9e0987450a0c06b2af",
+   "incident_id": null,
+   "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+   "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+   "kind": "control_request_observed",
+   "observed_at": 1795875362,
+   "source_at": null,
+   "source_kind": "operator",
+   "source_id": null,
+   "actor": "sam",
+   "payload_version": 1,
+   "payload": {
+    "transport": "guarded_v2"
+   }
+  }
+ ],
+ "truncated": false,
+ "next_cursor": null,
+ "frozen_max_seq": 41
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=ci-fleet access sync every 30 seconds (docs/OPERATIONS.md)
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

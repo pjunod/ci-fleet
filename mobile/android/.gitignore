@@ -1,0 +1,6 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+# A Firebase project's client configuration: not committed. Without it the app builds with push unavailable.
+app/google-services.json

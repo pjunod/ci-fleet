@@ -1,0 +1,444 @@
+{
+ "schema": 1,
+ "generated": 1795875476,
+ "fresh": true,
+ "committed_at": 1795875476,
+ "unavailable": [],
+ "sources": {
+  "expected": 6,
+  "reporting": 5,
+  "silent": [
+   "ws1"
+  ]
+ },
+ "counts": {
+  "attention": 3,
+  "incidents": 2,
+  "incidents_other": 0,
+  "jobs_waiting": 7,
+  "requests": 1,
+  "now": 3,
+  "jobs": 7,
+  "prs": 3,
+  "coordination": 1,
+  "safety_stops": 0,
+  "caveats": 0
+ },
+ "items": [
+  {
+   "push": {
+    "title": "Offline pool: ci-nonvoter-store",
+    "body": "3 jobs waiting 14 min. store-01 on rack1 is stopped.",
+    "category": "incident_waiting",
+    "target": {
+     "route": "incident",
+     "id": "121f7305e164f98215c0e0b73abb1e85"
+    },
+    "why": {
+     "route": "job",
+     "id": "81"
+    }
+   },
+   "pool": "ci-nonvoter-store",
+   "job_ids": [
+    81,
+    84,
+    85
+   ],
+   "control": {
+    "action": "start_vm",
+    "target": "api-store-01",
+    "runner": "store-01",
+    "title": "Start VM store-01"
+   },
+   "headline": "No runner online for `ci-nonvoter-store`",
+   "id": "121f7305e164f98215c0e0b73abb1e85",
+   "kind": "pool_offline",
+   "severity": "warn",
+   "glyph": "diamond",
+   "tone": "orange",
+   "title": "Offline pool `ci-nonvoter-store`",
+   "detail": "3 jobs waiting 14 min. `store-01` on rack1 is the only runner and its VM is stopped.",
+   "since": 1795874637,
+   "quality": "fresh",
+   "notify": true,
+   "interruption": "time_sensitive",
+   "target": {
+    "route": "incident",
+    "id": "121f7305e164f98215c0e0b73abb1e85"
+   },
+   "incident_ids": [
+    "121f7305e164f98215c0e0b73abb1e85",
+    "d817a1320b6451b02a2d67fff4595731"
+   ]
+  },
+  {
+   "push": {
+    "title": "Request waiting: change on host:host2",
+    "body": "codex · kernel update and reboot. Conflicts with 1 claim. Decide in the app.",
+    "category": "request",
+    "target": {
+     "route": "request",
+     "id": "3f9c12abea602675de5e3a9f64cec5fe"
+    },
+    "why": null
+   },
+   "pool": null,
+   "job_ids": [],
+   "control": null,
+   "headline": "Request waiting for a decision",
+   "id": "3f9c12abea602675de5e3a9f64cec5fe",
+   "kind": "request",
+   "severity": "warn",
+   "glyph": "dashed_ring",
+   "tone": "violet",
+   "title": "Request waiting for a decision",
+   "detail": "codex wants `host:host2` for a kernel update and reboot. Conflicts with 1 claim.",
+   "since": 1795875060,
+   "quality": "fresh",
+   "notify": true,
+   "interruption": "normal",
+   "target": {
+    "route": "request",
+    "id": "3f9c12abea602675de5e3a9f64cec5fe"
+   },
+   "incident_ids": []
+  },
+  {
+   "push": {
+    "title": "Agent silent on ws1",
+    "body": "Last report 2 min 12 s ago. Controls on ws1 are refused until it reports.",
+    "category": "incident",
+    "target": {
+     "route": "incident",
+     "id": "d719af35e661bb3d6e3b0baec64e73af"
+    },
+    "why": null
+   },
+   "pool": null,
+   "job_ids": [],
+   "control": null,
+   "headline": "Agent silent on ws1",
+   "id": "d719af35e661bb3d6e3b0baec64e73af",
+   "kind": "agent_silent",
+   "severity": "warn",
+   "glyph": "triangle",
+   "tone": "orange",
+   "title": "Agent silent on ws1",
+   "detail": "Last report 2 min 12 s ago. Controls on ws1 are refused until it reports.",
+   "since": 1795875412,
+   "quality": "fresh",
+   "notify": false,
+   "interruption": "normal",
+   "target": {
+    "route": "incident",
+    "id": "d719af35e661bb3d6e3b0baec64e73af"
+   },
+   "incident_ids": [
+    "d719af35e661bb3d6e3b0baec64e73af"
+   ]
+  }
+ ],
+ "in_flight": [
+  {
+   "activity": {
+    "title": "Drain runner 60 · host2",
+    "state": "Requested · not confirmed stopped",
+    "phase": "in_flight",
+    "requested_at": 1795875320,
+    "job_name": "heavy-test",
+    "job_started": 1795874820,
+    "job_p50": 1020
+   },
+   "busy_job": {
+    "job_id": 74,
+    "name": "heavy-test",
+    "started": 1795874820,
+    "p50": 1020
+   },
+   "action_id": "52c9b76ae2e12a945b3a5a89cad3eb60",
+   "short_id": "a-52c9b7",
+   "action": "drain",
+   "target": "runner 60",
+   "host": "host2",
+   "actor": "sam",
+   "title": "Drain runner 60 on host2",
+   "state": "agent_reported",
+   "state_text": "Requested 2 min ago, not confirmed stopped.",
+   "detail": "Busy at last probe.",
+   "glyph": "dashed_ring",
+   "tone": "violet",
+   "requested_at": 1795875320
+  }
+ ],
+ "in_flight_scope": "all",
+ "waiting": {
+  "total": 7,
+  "needs_person": 3,
+  "by_class": [
+   {
+    "class": "offline_only",
+    "label": "offline only",
+    "count": 3,
+    "tone": "orange"
+   },
+   {
+    "class": "busy",
+    "label": "busy",
+    "count": 3,
+    "tone": "blue"
+   },
+   {
+    "class": "blocked",
+    "label": "blocked",
+    "count": 1,
+    "tone": "neutral"
+   }
+  ],
+  "jobs": [
+   {
+    "job_id": 81,
+    "run_id": 8841,
+    "name": "store-integration",
+    "repo": "acme/api",
+    "pr": "#1340",
+    "pool": "ci-nonvoter-store",
+    "class": "offline_only",
+    "label": "offline only",
+    "tone": "orange",
+    "glyph": "diamond",
+    "needs_person": true,
+    "since": 1795874630,
+    "why": "Only runner store-01 (rack1) is offline: VM stopped.",
+    "headline": "An eligible runner exists, but it is offline. Nothing will pick this job up until `store-01` is back.",
+    "advice": "Start the VM, or repair the runner. The same cause holds 3 jobs; the incident tracks all of them."
+   },
+   {
+    "job_id": 84,
+    "run_id": 8847,
+    "name": "store-migrate",
+    "repo": "acme/api",
+    "pr": "#1347",
+    "pool": "ci-nonvoter-store",
+    "class": "offline_only",
+    "label": "offline only",
+    "tone": "orange",
+    "glyph": "diamond",
+    "needs_person": true,
+    "since": 1795874920,
+    "why": "Only runner store-01 (rack1) is offline: VM stopped.",
+    "headline": "An eligible runner exists, but it is offline. Nothing will pick this job up until `store-01` is back.",
+    "advice": "Start the VM, or repair the runner. The same cause holds 3 jobs; the incident tracks all of them."
+   },
+   {
+    "job_id": 85,
+    "run_id": 3312,
+    "name": "store-integration",
+    "repo": "acme/website",
+    "pr": "#212",
+    "pool": "ci-nonvoter-store",
+    "class": "offline_only",
+    "label": "offline only",
+    "tone": "orange",
+    "glyph": "diamond",
+    "needs_person": true,
+    "since": 1795875100,
+    "why": "Only runner store-01 (rack1) is offline: VM stopped.",
+    "headline": "An eligible runner exists, but it is offline. Nothing will pick this job up until `store-01` is back.",
+    "advice": "Start the VM, or repair the runner. The same cause holds 3 jobs; the incident tracks all of them."
+   },
+   {
+    "job_id": 83,
+    "run_id": 8855,
+    "name": "heavy-test",
+    "repo": "acme/api",
+    "pr": "#1355",
+    "pool": "ci-nonvoter-heavy-amd64",
+    "class": "busy",
+    "label": "busy",
+    "tone": "blue",
+    "glyph": "ring",
+    "needs_person": false,
+    "since": 1795874810,
+    "why": "gha-cloud-overflow-heavy-1 and runner 74 are at capacity. Free in about 6 min (p50). Heavy: the scaler has not seen it yet; a VM after 10 min of waiting.",
+    "headline": "Every usable runner for this job is busy. It starts when one is free.",
+    "advice": "Nothing to do; it clears on its own."
+   },
+   {
+    "job_id": 86,
+    "run_id": 8851,
+    "name": "release-compile",
+    "repo": "acme/api",
+    "pr": "#1351",
+    "pool": "ci-nonvoter-heavy-amd64",
+    "class": "busy",
+    "label": "busy",
+    "tone": "blue",
+    "glyph": "ring",
+    "needs_person": false,
+    "since": 1795875230,
+    "why": "gha-cloud-overflow-heavy-1 and runner 74 are at capacity. Free in about 6 min (p50). Behind 1 job on the pool. Heavy: the scaler has not seen it yet; a VM after 10 min of waiting.",
+    "headline": "Every usable runner for this job is busy. It starts when one is free.",
+    "advice": "Nothing to do; it clears on its own."
+   },
+   {
+    "job_id": 87,
+    "run_id": 8849,
+    "name": "android-assemble",
+    "repo": "acme/api",
+    "pr": "#1349",
+    "pool": "general · incus",
+    "class": "busy",
+    "label": "busy",
+    "tone": "blue",
+    "glyph": "ring",
+    "needs_person": false,
+    "since": 1795875350,
+    "why": "g-01 and g-02 are at capacity. Free in about 3 min (p50). Stays local: no overflow pool carries general, incus, self-hosted.",
+    "headline": "Every usable runner for this job is busy. It starts when one is free.",
+    "advice": "Nothing to do; it clears on its own."
+   },
+   {
+    "job_id": 82,
+    "run_id": 8841,
+    "name": "merge-gate",
+    "repo": "acme/api",
+    "pr": "#1340",
+    "pool": "general · incus",
+    "class": "blocked",
+    "label": "blocked",
+    "tone": "neutral",
+    "glyph": "pause",
+    "needs_person": false,
+    "since": 1795874630,
+    "why": "Needs store-integration. Nothing to do; it follows its needs.",
+    "headline": "It waits for the jobs it needs, and becomes ready when they pass.",
+    "advice": "Nothing to do; it follows its needs."
+   }
+  ],
+  "truncated": false
+ },
+ "hosts": [
+  {
+   "name": "rack1",
+   "alias": "rack1",
+   "cloud": false,
+   "state": "pool_offline",
+   "label": "pool offline",
+   "glyph": "diamond",
+   "tone": "orange",
+   "rank": 0,
+   "observed": true,
+   "claims": 0,
+   "waiting_changes": 0,
+   "runners": 1,
+   "busy_runners": 0,
+   "detail": [
+    "store-01 VM stopped"
+   ]
+  },
+  {
+   "name": "host2",
+   "alias": "host2",
+   "cloud": false,
+   "state": "drain_requested",
+   "label": "drain requested",
+   "glyph": "dashed_ring",
+   "tone": "violet",
+   "rank": 1,
+   "observed": true,
+   "claims": 1,
+   "waiting_changes": 1,
+   "runners": 3,
+   "busy_runners": 1,
+   "detail": [
+    "1 claim",
+    "1 waiting change",
+    "runner 60 draining",
+    "1 of 3 runners busy"
+   ]
+  },
+  {
+   "name": "ws1",
+   "alias": "ws1",
+   "cloud": false,
+   "state": "not_observed",
+   "label": "not observed",
+   "glyph": "triangle",
+   "tone": "orange",
+   "rank": 2,
+   "observed": false,
+   "claims": 0,
+   "waiting_changes": 0,
+   "runners": 1,
+   "busy_runners": null,
+   "detail": [
+    "agent silent 2 min 12 s"
+   ]
+  },
+  {
+   "name": "host1",
+   "alias": "host1",
+   "cloud": false,
+   "state": "online",
+   "label": "online",
+   "glyph": "dot",
+   "tone": "blue",
+   "rank": 3,
+   "observed": true,
+   "claims": 0,
+   "waiting_changes": 0,
+   "runners": 2,
+   "busy_runners": 2,
+   "detail": [
+    "2 of 2 runners busy",
+    "voter host"
+   ]
+  },
+  {
+   "name": "host3",
+   "alias": "host3",
+   "cloud": false,
+   "state": "online",
+   "label": "online",
+   "glyph": "dot",
+   "tone": "blue",
+   "rank": 3,
+   "observed": true,
+   "claims": 0,
+   "waiting_changes": 0,
+   "runners": 1,
+   "busy_runners": 1,
+   "detail": [
+    "1 of 1 runner busy",
+    "overflow scaler"
+   ]
+  },
+  {
+   "name": "aws",
+   "alias": "aws",
+   "cloud": true,
+   "state": "scaler_owned",
+   "label": "scaler-owned",
+   "glyph": "ring",
+   "tone": "blue",
+   "rank": 4,
+   "observed": true,
+   "claims": 0,
+   "waiting_changes": 0,
+   "runners": 1,
+   "busy_runners": 1,
+   "detail": [
+    "1 of 1 runner busy"
+   ]
+  }
+ ],
+ "push": {
+  "state": "idle",
+  "detail": "No device is registered for push.",
+  "since": null,
+  "configured": false,
+  "devices": 0,
+  "notifier": null
+ }
+}

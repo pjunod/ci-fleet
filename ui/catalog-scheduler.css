@@ -1,0 +1,34 @@
+.scheduler-heading {
+  margin-bottom: 16px;
+}
+.scheduler-heading p {
+  margin: 4px 0 0;
+}
+.scheduler-view {
+  display: grid;
+  gap: 14px;
+}
+.scheduler-heading, .scheduler-status, .scheduler-view .scheduler-tabs {
+  margin: 0;
+}
+.scheduler-navigation, .scheduler-host-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.scheduler-navigation [aria-current="page"] {
+  box-shadow: inset 0 -2px var(--blue);
+}
+.scheduler-section {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+/* Forgejo artifact storage */
+
+.artifact-copy-progress {
+  width: 100%;
+  accent-color: currentColor;
+}

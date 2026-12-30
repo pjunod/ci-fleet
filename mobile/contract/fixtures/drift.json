@@ -1,0 +1,92 @@
+{
+ "generated": 1795875476,
+ "drift": [
+  {
+   "severity": "warn",
+   "kind": "pool_offline",
+   "title": "Pool ci-nonvoter-store has 0 of 1 runners online",
+   "runners": [
+    "store-01"
+   ],
+   "next_schedule": null,
+   "fix": "Start or repair a runner in this pool before its next run.",
+   "why_class": "offline_only"
+  },
+  {
+   "severity": "warn",
+   "kind": "pool_offline",
+   "title": "Pool high-cpu has 0 of 1 runners online",
+   "runners": [
+    "gha-ws1-highcpu"
+   ],
+   "next_schedule": null,
+   "fix": "Start or repair a runner in this pool before its next run.",
+   "why_class": "offline_only"
+  },
+  {
+   "severity": "info",
+   "kind": "names",
+   "title": "7 registrations use real host names",
+   "hosts": [
+    "g-01",
+    "g-02",
+    "g-03",
+    "runner 60",
+    "runner 61",
+    "runner 74",
+    "store-01"
+   ],
+   "fix": "Keep the configured host aliases aligned with the neutral roster names; preserve existing registrations.",
+   "why_class": null
+  },
+  {
+   "severity": "info",
+   "kind": "voter_membership_undeclared",
+   "title": "The roster's voter hosts are not checked against a declared Raft membership",
+   "voter_hosts": [
+    "host1"
+   ],
+   "fix": "Set raft_members in the collector config to the hosts in the Raft cluster.",
+   "why_class": null
+  },
+  {
+   "severity": "info",
+   "kind": "activity_coverage",
+   "title": "Unclaimed activity is not observed everywhere: its absence here is not proof of none",
+   "hosts": [
+    {
+     "host": "host1",
+     "coverage": "not_reported",
+     "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+     "agent": "host1"
+    },
+    {
+     "host": "host2",
+     "coverage": "not_reported",
+     "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+     "agent": "host2"
+    },
+    {
+     "host": "host3",
+     "coverage": "not_reported",
+     "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+     "agent": "host3"
+    },
+    {
+     "host": "rack1",
+     "coverage": "not_reported",
+     "reason": "agent predates activity reporting (upgrade it with deploy/install)",
+     "agent": "rack1"
+    },
+    {
+     "host": "ws1",
+     "coverage": "no_agent",
+     "reason": "no agent reports from this host"
+    }
+   ],
+   "ledger": "available",
+   "fix": "Upgrade the listed hosts' agents (deploy/install, deploy/fleet-install).",
+   "why_class": null
+  }
+ ]
+}

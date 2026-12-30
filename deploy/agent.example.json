@@ -1,0 +1,47 @@
+{
+  "collector": "http://127.0.0.1:8790",
+  "_comment": "Only `collector` is needed: the agent discovers its id (short hostname; a Mac's LocalHostName), role and runners (cifleet/discover.py). Optional: agent, host, role, token_file, disks, disk_reserve_gb (job disk reserve, default 25), disk_reserves ({runner UUID or name: GB or {gb, path}}), incus_project, watchdog, extra_runners (added to discovery, e.g. a Lima runner), runners (replaces discovery), discover: false, activity (docs/OPERATIONS.md, 'Unclaimed host activity is drift').",
+  "_activity_defaults": {"cpu_cores": 0.5, "memory_bytes": 1073741824, "every": 15, "max_items": 24, "services": [], "accounts": []},
+  "_runner_kinds": {
+    "Incus VM (on its host)": {
+      "name": "gha-m6-general-01",
+      "kind": "incus",
+      "vm": "gha-m6-general-01",
+      "unit": "forgejo-runner-gha-m6-general-01.service"
+    },
+    "incus guest (role guest)": {
+      "name": "gha-worker6-general-01",
+      "kind": "systemd",
+      "unit": "forgejo-runner-gha-worker6-general-01.service",
+      "work": "/opt/forgejo-runner/_work",
+      "cache": "/opt/forgejo-runner/cache"
+    },
+    "host-mode runner": {
+      "name": "gha-worker5-general-03",
+      "kind": "systemd",
+      "unit": "forgejo-runner-gha-worker5-general-03.service",
+      "work": "/opt/actions-runner-03/_work"
+    },
+    "launchd primary (macOS)": {
+      "name": "gha-maca-apple-01",
+      "kind": "launchd",
+      "domain": "system",
+      "label": "org.forgejo.actions.runner.plurx.gha-maca-apple-01",
+      "plist": "/Library/LaunchDaemons/org.forgejo.actions.runner.plurx.gha-maca-apple-01.plist",
+      "match": "forgejo-runner daemon"
+    },
+    "standby backup (macOS)": {
+      "name": "gha-macb-apple-01",
+      "kind": "standby",
+      "pause_marker": "/opt/homebrew/var/lib/forgejo-runner/ci-fleet-paused",
+      "match": "forgejo-runner daemon"
+    },
+    "Lima ARM runner (macOS; add it under extra_runners)": {
+      "name": "gha-macb-linux-arm-01",
+      "kind": "lima",
+      "vm": "plurx-ci-arm",
+      "user": "ci",
+      "unit": "forgejo-runner-gha-macb-linux-arm-01.service"
+    }
+  }
+}

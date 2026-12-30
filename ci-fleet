@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""Ask ci-fleet what the CI fleet is doing — in a few lines, for agent sessions.
+
+    ./ci-fleet status              # counts, alerts, every waiting job and why
+    ./ci-fleet why --pr 1340       # running / waiting / blocked jobs of one PR
+    ./ci-fleet why --repo curator --pr 12   # PR numbers are per repository
+    ./ci-fleet why --task 25052
+    ./ci-fleet prs [--repo plurx]  # every open PR and how far it is from mergeable
+    ./ci-fleet drift [--check] [--json]  # roster vs live fleet; --check exits 1 on blocking drift
+    ./ci-fleet activity [--json]   # host activity vs CI jobs and claims: unclaimed, attributed, claims in use
+    ./ci-fleet snapshot            # the full JSON snapshot
+    ./ci-fleet operations [--repo owner/name] [--json]  # collector-only inbox
+    ./ci-fleet journal [--action ID] [--json]          # collector-only history
+    ./ci-fleet lane request --pr N --head SHA          # run the heavy lane once for a ready head
+    ./ci-fleet lane wait --pr N --head SHA             # block until its verdict (exit code)
+    ./ci-fleet lane status | why --pr N | leave --pr N | batching off|auto|on|pause|resume
+    ./ci-fleet compile submit --preset plurxd-release --wait --out DIR   # a heavy build in a leased VM
+    ./ci-fleet compile wait --run ID | fetch --run ID --out DIR | prune
+    ./ci-fleet brief                                   # hosts, who holds what until when, intents, waiting, overflow
+    ./ci-fleet claim request --need mem=32G,cpu=8 --ttl 2h --purpose "plurx release build"   # a host for this session
+    ./ci-fleet claim renew ID --ttl 2h | release ID     # and `claims [--history N] [--json]`
+    ./ci-fleet intent declare --resource host:host2 --resource runner:60 --ttl 45m --summary "..."   # before a change
+    ./ci-fleet intent renew ID --ttl 30m | close ID     # and `intents [--history N] [--json]`
+    ./ci-fleet controller take | heartbeat | wait | inbox | approve|queue|deny ID --reason "..."   # the controller role
+    ./ci-fleet request preempt CLAIM | exception | ask --summary "..." ; request wait ID --timeout 30m
+    ./ci-fleet mcp                                     # the same as MCP tools over stdio, for a harness to launch
+    ./ci-fleet mcp config --harness claude|codex       # print how to register it (edits nothing)
+    ./ci-fleet access grant --claim ID                  # an SSH certificate for the claim's host, valid while it is
+    ./ci-fleet access status | grants | revoke ID | mode [off|detect|enforce --reason "..."]
+
+It asks the collector (`collector` in ci-fleet.fleet.json beside this file,
+or $CI_FLEET_URL). With `--direct`, or when no collector answers, it builds the
+same snapshot itself from the forge API, reading the watched repository's
+workflows and roster from the forge (`forge_url`, `repo`, `token_file` in the
+same file, or $FORGEJO_TOKEN; `org` and `repos` as in the collector config).
+See README.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+from cifleet import explain, fleet  # noqa: E402
+from cifleet.collector import gather_pr, load_sources, load_workflows, read_protections, watched_repos  # noqa: E402
+from cifleet.forgejo import Forgejo, ForgejoError  # noqa: E402
+
+CONFIG = Path(os.environ.get("CI_FLEET_CLI_CONFIG", ROOT / "ci-fleet.fleet.json"))
+
+
+def load_config() -> dict:
+    config = json.loads(CONFIG.read_text()) if CONFIG.is_file() else {}
+    if os.environ.get("CI_FLEET_URL"):
+        config["collector"] = os.environ["CI_FLEET_URL"]
+    return config
+
+
+def from_collector(url: str, path: str) -> str:
+    from cifleet.transport import client_context
+    options={}
+    config=load_config()
+    if config.get('collector_ca_file'):options['context']=client_context(config['collector_ca_file'])
+    with urllib.request.urlopen(url.rstrip("/") + path, timeout=15, **options) as response:
+        return response.read().decode()
+
+
+def direct_snapshot(config: dict, *, pulls: bool = False) -> dict:
+    """The collector's snapshot, built here in one pass (no history, no agents)."""
+    token = os.environ.get("FORGEJO_TOKEN") or Path(os.path.expanduser(config["token_file"])).read_text().strip()
+    home = config.get("repo")
+    if not home and not config.get("org"):
+        sys.exit("ci-fleet: specify org or repo in the CLI configuration")
+    forge = Forgejo(config["forge_url"], home, token, org=config.get("org"))
+    listing = forge.org_repos()
+    repos = watched_repos(dict(config, repo=home), forge.org, listing)
+    branches = {repo["full_name"]: repo.get("default_branch") or "main" for repo in listing or []}
+    runners = forge.runners(repos)
+    queue = forge.queue(repos)
+    problems = []
+    busy = {job.get("repo") for job in queue}
+    runs = {}
+    for repo in repos:
+        if repo in busy:  # a run is active only while one of its jobs is queued
+            runs.update({run["id"]: run for status in ("running", "waiting")
+                         for run in forge.runs(status, repo=repo, pages=1)})
+    for job in queue:
+        if job["run_id"] not in runs and job.get("repo"):
+            try:
+                runs[job["run_id"]] = forge.run(job["run_id"], job["repo"])
+            except ForgejoError as error:
+                problems.append(f"{job['repo']} run {job['run_id']}: {error}")
+    run_jobs = {}
+    for run_id, run in runs.items():
+        try:
+            run_jobs[run_id] = forge.run_jobs(run_id, run.get("repo"))
+        except ForgejoError as error:
+            problems.append(f"{run.get('repo')} run {run_id} jobs: {error}")
+    uuids = {runner["uuid"]: runner["name"] for runner in runners}
+    placements = {}
+    for job in queue:
+        if job["status"] == "running" and job.get("task_id") and job.get("repo"):
+            try:
+                placed = forge.job_runner(job["id"], job["repo"])
+            except ForgejoError as error:  # a lost or unreadable log: that job is shown unplaced
+                problems.append(f"{job['repo']} job {job['id']} log: {error}")
+                continue
+            if placed:
+                placements[job["task_id"]] = {"runner": uuids.get(placed[0])}
+    workflows, roster = {}, None
+    for repo in repos:
+        try:
+            if repo == home:
+                workflows[repo], roster = load_sources(forge, config.get("branch") or branches.get(repo, "main"),
+                                                       config, repo)
+            else:
+                workflows[repo] = load_workflows(forge, branches.get(repo, "main"), repo)
+        except (ForgejoError, ValueError) as error:  # ValueError: a selector the runner_fleet copy refuses
+            problems.append(f"{repo} workflows: {error!r}")
+    open_pulls, protections = [], {}
+    for repo in repos if pulls else []:
+        try:
+            rows = forge.open_pulls(repo)
+            if rows:
+                protections[repo], problem = read_protections(forge, repo)
+                if problem:
+                    problems.append(f"{repo} branch protection: {problem}")
+            for pull in rows:
+                open_pulls.append(gather_pr(forge, pull, protections.get(repo),
+                                            lambda run: run_jobs.get(run["id"]) or forge.run_jobs(run["id"], repo)))
+        except ForgejoError as error:
+            problems.append(f"{repo} pull requests: {error}")
+    for problem in problems:
+        print(f"ci-fleet: {problem}", file=sys.stderr)
+    return fleet.build(fleet.Inputs(
+        now=int(time.time()), runners=runners, queue=queue, runs=runs, run_jobs=run_jobs, workflows=workflows,
+        roster=roster, hosts=config.get("hosts", {}), placements=placements,
+        forge={"ok": True, "direct": True, "api_calls": forge.calls, "org": forge.org, "repo": home,
+               "repos": [{"name": repo} for repo in repos], "runner_scope": forge.runner_scope,
+               "queue_scope": forge.queue_scope, "problems": problems},
+        pulls=open_pulls, protections=protections))
+
+
+def operations_main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description="Collector-only operations/history; never asks Forgejo directly")
+    parser.add_argument("command", choices=("operations", "journal"))
+    parser.add_argument("--repo")
+    parser.add_argument("--incident")
+    parser.add_argument("--action")
+    parser.add_argument("--cursor")
+    parser.add_argument("--limit", type=int, default=25)
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--direct", action="store_true")
+    args = parser.parse_args(argv)
+    def unavailable(message):
+        if args.json:
+            print(json.dumps({"error": message, "available": False}))
+        else:
+            print("ci-fleet: " + message, file=sys.stderr)
+        return 2
+    if args.direct:
+        return unavailable("operations and journal require the collector; --direct is unavailable")
+    if (args.command == "operations" and (args.incident or args.action or args.cursor or args.limit != 25)
+            or args.command == "journal" and args.repo):
+        return unavailable("unsupported filters for this command")
+    try:
+        config = load_config()
+        if not isinstance(config, dict) or not config.get("collector"):
+            return unavailable("collector URL is not configured")
+        query = ({"repo": args.repo} if args.repo else {}) if args.command == "operations" else {
+            k: v for k, v in (("incident_id", args.incident), ("action_id", args.action),
+                             ("cursor", args.cursor), ("limit", str(args.limit))) if v is not None}
+        route = "/api/operations" if args.command == "operations" else "/api/journal"
+        value = json.loads(from_collector(config["collector"], route + ("?" + urllib.parse.urlencode(query) if query else "")))
+        if not isinstance(value, dict) or type(value.get("schema_version")) is not int or value["schema_version"] != 1:
+            return unavailable("collector operations schema is incompatible")
+        if args.command == "operations":
+            text = explain.operations(value)
+        else:
+            text = explain.journal(value)
+        print(json.dumps(value, indent=2) if args.json else text)
+        return 0
+    except (OSError, urllib.error.URLError, ValueError, KeyError, TypeError, AttributeError):
+        return unavailable("collector operations API unavailable or incompatible")
+
+
+def main() -> int:
+    if sys.argv[1:2] == ["firecracker"]:
+        from cifleet.firecracker_cli import main as firecracker_main
+        return firecracker_main(sys.argv[2:])
+    if sys.argv[1:2] == ['capacity']:
+        from cifleet.capacity_cli import main as capacity_main
+        return capacity_main(sys.argv[2:],load_config)
+    if sys.argv[1:2] == ['supervisor']:
+        from cifleet.supervisor_cli import main as supervisor_main
+        return supervisor_main(sys.argv[2:],load_config)
+    if sys.argv[1:2] == ['recovery']:
+        from cifleet.recovery_cli import main as recovery_main
+        return recovery_main(sys.argv[2:],load_config)
+    if sys.argv[1:2] in (["operations"], ["journal"]):
+        return operations_main(sys.argv[1:])
+    if sys.argv[1:2] == ["lane"]:
+        from cifleet.lane_cli import main as lane_main
+        return lane_main(sys.argv[2:], load_config)
+    if sys.argv[1:2] == ["compile"]:
+        from cifleet.compile_cli import main as compile_main
+        return compile_main(sys.argv[2:], load_config)
+    if sys.argv[1:2] in (["claim"], ["claims"], ["intent"], ["intents"], ["brief"]):
+        from cifleet.claims_cli import main as claims_main
+        return claims_main(sys.argv[1:], load_config)
+    if sys.argv[1:2] in (["controller"], ["request"]):
+        from cifleet.controller_cli import main as controller_main
+        return controller_main(sys.argv[1:], load_config)
+    if sys.argv[1:2] == ["mcp"]:
+        from cifleet.mcp_server import main as mcp_main
+        return mcp_main(sys.argv[2:], load_config, Path(__file__).resolve())
+    if sys.argv[1:2] == ["access"]:
+        from cifleet.access_cli import main as access_main
+        return access_main(sys.argv[2:], load_config)
+    if sys.argv[1:2] == ["paperwork"]:
+        from cifleet.paperwork import command
+        return command(sys.argv[2:])
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=("status", "why", "prs", "drift", "activity", "snapshot"))
+    parser.add_argument("--repo", help="why, prs: only this repository's (name, or owner/name)")
+    parser.add_argument("--pr")
+    parser.add_argument("--run", type=int)
+    parser.add_argument("--task", type=int)
+    parser.add_argument("--check", action="store_true", help="drift: exit 1 when a finding is blocking")
+    parser.add_argument("--json", action="store_true", help="drift, activity: print JSON")
+    parser.add_argument("--direct", action="store_true", help="build the snapshot here instead of asking the collector")
+    args = parser.parse_args()
+    config = load_config()
+    snapshot = None
+    if config.get("collector") and not args.direct:
+        try:
+            snapshot = json.loads(from_collector(config["collector"], "/api/snapshot"))
+        except (OSError, urllib.error.URLError, ValueError) as error:
+            print(f"ci-fleet: collector unavailable ({error}); asking the forge directly", file=sys.stderr)
+    if snapshot is None:
+        if not (config.get("forge_url") and (config.get("token_file") or os.environ.get("FORGEJO_TOKEN"))):
+            sys.exit(f"ci-fleet: create {CONFIG} from ci-fleet.fleet.example.json")
+        snapshot = direct_snapshot(config, pulls=args.command in ("prs", "snapshot"))
+    if args.command == "snapshot":
+        print(json.dumps(snapshot, indent=2))
+    elif args.command == "status":
+        print(explain.status(snapshot))
+    elif args.command == "prs":
+        print(explain.prs(snapshot, repo=args.repo))
+    elif args.command == "why":
+        print(explain.why(snapshot, pr=args.pr, run=args.run, task=args.task, repo=args.repo))
+        if args.pr and config.get("collector") and not args.direct:
+            query = urllib.parse.urlencode({"number": args.pr, "text": 1, **({"repo": args.repo} if args.repo and "/" in args.repo else {})})
+            try:
+                print(from_collector(config["collector"], "/api/lane/pr?" + query).rstrip())
+            except (OSError, urllib.error.URLError, ValueError):
+                pass  # an older collector without the lane: the PR's jobs are the answer
+    elif args.command == "activity":
+        if not isinstance(snapshot.get("activity"), dict):
+            sys.exit("ci-fleet: this collector predates activity reporting; nothing is known about host activity")
+        print(json.dumps(snapshot["activity"], indent=2) if args.json else explain.activity(snapshot))
+    else:
+        print(json.dumps(snapshot["drift"], indent=2) if args.json else explain.drift(snapshot))
+        # A repository that could not be read leaves its drift unknown: --check is not clean then.
+        if args.check and (snapshot["forge"].get("problems")
+                           or any(finding["severity"] == "blocking" for finding in snapshot["drift"])):
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,24 @@
+{
+ "schema_version": 1,
+ "resource_id": "c4a7f1e08b2d4936a5d0e7f31b9c6a28",
+ "resource": {
+  "generation": "b3a81f05-6d2c-4e97-90a4-5c7e1d2f8b36",
+  "name": "api-store-01",
+  "uuid": "2d94e7b1-5a30-4c6f-8b12-9f0a3e6d7c48"
+ },
+ "operation": "start_vm",
+ "owner_tool": "runner_watchdog",
+ "qualification": "qualified",
+ "qualification_revision": "16c2d92d6c5e175d1d0141b0efe8b0f8507128aa1b93b1d6af4c2584e3de6ab2",
+ "eligible": true,
+ "refusals": [],
+ "precondition": {
+  "version": 22,
+  "hash": "6cb385ecccbbe83251b900afeea8a504746e6c34ddea948daa7c5c04a77c180b"
+ },
+ "valid_until": 1795875491,
+ "plan_hash": "3513a31b2cb41318f309adf105ce110811d5f49981515041ba97b4d7905cbf88",
+ "mode": "manual",
+ "effect": "Start the existing stopped VM through its owner; preserve pauses, labels and allocations.",
+ "verification": "Execution, service availability and eligible pickup are separate observations."
+}

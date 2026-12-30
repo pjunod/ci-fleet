@@ -1,0 +1,4 @@
+# Install as /etc/systemd/system/ci-fleetd.service.d/tls.conf only for TLS config.
+[Service]
+LoadCredential=tls.crt:/etc/ci-fleet/tls.crt
+LoadCredential=tls.key:/etc/ci-fleet/tls.key

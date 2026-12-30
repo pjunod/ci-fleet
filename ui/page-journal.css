@@ -1,0 +1,78 @@
+/* Styles for page-journal.js only. Shared shell and tokens: shell.css. Rendering: docs/web/renderings/png/Journal.png. */
+/* Edge to edge: the 760 px stream and the detail pane. */
+.jn-page { display: flex; margin: -28px -32px -56px; min-height: 100vh; }
+.jn-stream { width: 760px; flex: none; box-sizing: border-box; border-right: 1px solid var(--line); padding: 28px 0 40px; }
+.jn-pad { padding: 0 28px; }
+.jn-page h1 { margin: 0; }
+.jn-line { margin: 2px 0 0; color: var(--dim); font-size: 13px; }
+.jn-srcs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
+.jn-src { background: none; color: var(--dim); cursor: pointer; }
+.jn-src:hover { color: var(--ink); }
+.jn-src.on { background: var(--selected); color: var(--ink); }
+.jn-controls { display: flex; gap: 14px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--dim); }
+.jn-controls label { display: inline-flex; gap: 6px; align-items: center; font: 400 13px var(--sans); letter-spacing: 0; text-transform: none; color: var(--dim); margin: 0; }
+.jn-input { height: 30px; box-sizing: border-box; background: var(--raised); border: 1px solid var(--line2); border-radius: 8px; color: var(--ink); font: 13px var(--sans); padding: 0 10px; }
+input.jn-input { width: 220px; }
+select.jn-input { padding: 0 8px; }
+.jn-warn { margin: 8px 0 0; color: var(--orange-t); font-size: 13px; }
+.jn-warn.jn-pad { margin-top: 18px; }
+.jn-scope { margin: 10px 0 0; font-size: 13px; color: var(--dim); }
+.jn-rows { margin-top: 18px; border-bottom: 1px solid var(--line); }
+.jn-row { display: grid; grid-template-columns: 48px 96px 96px minmax(0, 1fr) 22px; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); align-items: start; cursor: pointer; }
+.jn-row:hover { background: var(--raised); }
+.jn-row.on, .jn-row.on:hover { background: var(--selected); }
+.jn-row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.jn-time { color: var(--dim2); font-size: 12px; }
+.jn-src-word { color: var(--dim); }
+.jn-actor { color: var(--dim); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jn-what { min-width: 0; }
+.jn-rest { color: var(--dim2); }
+.jn-chips { margin-top: 5px; display: flex; gap: 5px; flex-wrap: wrap; }
+.jn-chip { font: 600 11px/1 var(--mono); border: 1px solid var(--line2); border-radius: 6px; padding: 4px 6px; color: var(--blue-t); white-space: nowrap; }
+.jn-chip:hover { text-decoration: none; border-color: var(--blue); }
+.jn-v { text-align: center; }
+.jn-g { display: inline-block; }
+.jn-page .blue { color: var(--blue); }
+.jn-page .blue-t { color: var(--blue-t); }
+.jn-page .orange { color: var(--orange); }
+.jn-page .orange-t { color: var(--orange-t); }
+.jn-page .violet-t { color: var(--violet-t); }
+.jn-page .dim2 { color: var(--dim2); }
+.jn-foot { margin: 0; padding: 12px 28px 0; color: var(--dim2); font-size: 12px; }
+.jn-paging { display: flex; gap: 8px; padding: 12px 28px 0; }
+
+/* the detail pane: an action page or one record */
+.jn-detail { flex: 1; min-width: 0; box-sizing: border-box; padding: 28px 28px 40px; }
+.jn-quiet p { color: var(--dim2); font-size: 13px; margin: 0; }
+.jn-chiprow { display: flex; gap: 8px; }
+.jn-chiprow .chip { color: var(--dim); }
+.jn-chiprow .chip.violet { border-color: var(--violet); color: var(--violet-t); }
+.jn-chiprow .chip.blue { border-color: var(--blue); color: var(--blue-t); }
+.jn-chiprow .chip.orange { border-color: var(--orange); color: var(--orange-t); }
+.jn-h2 { margin: 12px 0 4px; font-size: 22px; line-height: 28px; font-weight: 600; }
+.jn-sub { margin: 0; font-size: 13px; }
+.jn-facts { display: grid; grid-template-columns: 110px minmax(0, 1fr); margin: 16px 0 0; font-size: 13px; line-height: 19px; border-top: 1px solid var(--line); }
+.jn-facts dt, .jn-facts dd { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.jn-facts dt { color: var(--dim2); }
+.jn-facts dd .jn-chip { margin-right: 5px; }
+.jn-head { margin-top: 22px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.jn-split { display: flex; justify-content: space-between; }
+.jn-split a { font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 400; }
+.jn-life { display: grid; grid-template-columns: 70px 1fr; gap: 7px 8px; padding: 12px 0; font-size: 12px; color: var(--dim); border-bottom: 1px solid var(--line); }
+.jn-reason { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.jn-explain { color: var(--dim); font-size: 13px; margin: 12px 0 0; }
+.jn-btns { display: flex; gap: 8px; margin-top: 16px; }
+.jn-btns .btn { display: inline-flex; align-items: center; }
+.jn-btns a.btn:hover { text-decoration: none; }
+.jn-primary { height: 36px; }
+.jn-evidence { margin-top: 22px; font-size: 13px; color: var(--dim); }
+.jn-evidence summary { cursor: pointer; color: var(--dim2); }
+.jn-json { margin: 8px 0 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-size: 12px; white-space: pre-wrap; max-height: 320px; overflow: auto; }
+.jn-around { font-size: 13px; }
+.jn-arow { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.jn-foot0 { margin: 0; padding: 9px 0; color: var(--dim2); font-size: 12px; }
+
+@media (max-width: 1200px) {
+  .jn-page { flex-direction: column; }
+  .jn-stream { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+}

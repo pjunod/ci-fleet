@@ -1,0 +1,53 @@
+{
+ "push": {
+  "state": "not_delivering",
+  "detail": "FCM: no Firebase service account is configured for the notifier (fcm.service_account_file).",
+  "since": 1795875495,
+  "configured": true,
+  "devices": 2,
+  "notifier": {
+   "reported_at": 1795875495,
+   "version": "1",
+   "apns": {
+    "state": "ok",
+    "detail": ""
+   },
+   "fcm": {
+    "state": "unavailable",
+    "detail": "no Firebase service account is configured for the notifier (fcm.service_account_file)"
+   }
+  }
+ },
+ "item": {
+  "push": {
+   "title": "Push is not delivering",
+   "body": "FCM: no Firebase service account is configured for the notifier (fcm.service_account_file).",
+   "category": "notifications",
+   "target": {
+    "route": "notifications",
+    "id": "push"
+   },
+   "why": null
+  },
+  "pool": null,
+  "job_ids": [],
+  "control": null,
+  "headline": "Push is not delivering",
+  "id": "push",
+  "kind": "push",
+  "severity": "warn",
+  "glyph": "triangle",
+  "tone": "orange",
+  "title": "Push is not delivering",
+  "detail": "FCM: no Firebase service account is configured for the notifier (fcm.service_account_file).",
+  "since": 1795875495,
+  "quality": "fresh",
+  "notify": false,
+  "interruption": "normal",
+  "target": {
+   "route": "notifications",
+   "id": "push"
+  },
+  "incident_ids": []
+ }
+}

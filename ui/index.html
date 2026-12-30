@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>ci-fleet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2310151e'/%3E%3Crect x='3' y='11' width='8' height='2' fill='%238d9eff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="jobs-pr.css">
+<link rel="stylesheet" href="catalog-scheduler.css">
+<link rel="stylesheet" href="lane.css">
+<link rel="stylesheet" href="failures.css">
+<link rel="stylesheet" href="job-stats.css">
+<link rel="stylesheet" href="coordination-observe.css">
+<link rel="stylesheet" href="coordination-access.css">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="page-now.css">
+<link rel="stylesheet" href="page-fleet.css">
+<link rel="stylesheet" href="page-capacity.css">
+<link rel="stylesheet" href="page-jobs.css">
+<link rel="stylesheet" href="page-prs.css">
+<link rel="stylesheet" href="page-releases.css">
+<link rel="stylesheet" href="page-coordination.css">
+<link rel="stylesheet" href="page-journal.css">
+<link rel="stylesheet" href="page-settings.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <a class="wordmark" href="#now" aria-label="ci-fleet, Now">ci-fleet<span aria-hidden="true">_</span></a>
+  <button type="button" class="palette-btn" id="palette-btn" data-act="palette" aria-keyshortcuts="Meta+K Control+K"><span>Search or run…</span><kbd class="mono">⌘K</kbd></button>
+  <nav class="primary-nav" aria-label="Destinations">
+    <a href="#now" data-dest="now">Now <span class="navcount mono" id="nav-now" hidden></span></a>
+    <a href="#fleet" data-dest="fleet">Fleet <span class="navcount mono" id="nav-fleet" hidden></span></a>
+    <a href="#capacity" data-dest="capacity">Capacity <span class="navcount mono" id="nav-capacity" hidden></span></a>
+    <a href="#jobs" data-dest="jobs">Jobs <span class="navcount mono" id="nav-jobs" hidden></span></a>
+    <a href="#prs" data-dest="prs">PRs <span class="navcount mono" id="nav-prs" hidden></span></a>
+    <a href="#releases" data-dest="releases">Releases <span class="navcount mono" id="nav-releases" hidden></span></a>
+    <a href="#coordination" data-dest="coordination">Coordination <span class="navcount mono" id="nav-coord" hidden></span></a>
+    <a href="#journal" data-dest="journal">Journal</a>
+    <hr>
+    <a href="#settings" data-dest="settings">Settings</a>
+  </nav>
+  <div class="sidebar-foot" aria-label="Collector status">
+    <a class="status-line" href="#settings/sources"><span class="live" id="st-live"><span class="dot ok" aria-hidden="true" id="st-dot"></span> <span id="st-live-word">connecting</span></span> · <span id="st-poll">not polled yet</span></a>
+    <span id="st-agents">agents —</span>
+    <span><span id="st-forge">Forgejo —</span> · <span id="st-scope"></span></span>
+    <a class="status-line" href="#settings/recovery" id="st-recovery">Recovery: —</a>
+    <span class="mono dim small" id="st-time">—</span>
+    <div class="who">
+      <span id="st-who">Not signed in</span>
+      <span class="mono small dim" id="st-acting"></span>
+      <button type="button" class="btn sm" id="signin-btn" data-act="signin">Sign in</button>
+    </div>
+  </div>
+</aside>
+<div class="content">
+  <div class="offline" id="offline-bar" role="status" hidden>collector unreachable — retrying</div>
+  <main id="main" tabindex="-1">
+    <div id="view"><p class="dim pad">Loading…</p></div>
+  </main>
+</div>
+</div>
+
+<div class="tray" id="tray" hidden>
+  <button type="button" class="tray-pill" id="tray-pill" data-act="tray" aria-expanded="false"><span class="dr" aria-hidden="true"></span> <span id="tray-count">0 actions in flight</span></button>
+  <div class="tray-list" id="tray-list" hidden></div>
+</div>
+
+<dialog id="dlg-palette" class="palette" aria-label="Search or run">
+  <input id="palette-input" type="search" autocomplete="off" spellcheck="false" placeholder="Jump to a host, runner, pool, job or PR…" aria-controls="palette-list">
+  <ul id="palette-list" role="listbox"></ul>
+</dialog>
+
+<dialog id="dlg-signin" class="sheet" aria-labelledby="signin-title">
+  <form id="signin-form" autocomplete="off">
+    <h2 id="signin-title">Sign in with Forgejo</h2>
+    <p class="dim small">Paste a Forgejo access token with write access to the repository. It stays in this tab (kept in memory and sessionStorage) and is sent only as <code>Authorization: token …</code> with control requests.</p>
+    <label for="signin-token">Forgejo token</label>
+    <input id="signin-token" type="password" autocomplete="off" spellcheck="false" required>
+    <p class="msg" id="signin-msg" role="status"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="signin-signout" hidden>Sign out</button>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary" id="signin-submit">Sign in</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- The review sheet: the one confirmation for every mutation (DESIGN.md §2.5). -->
+<dialog id="dlg-confirm" class="sheet" aria-labelledby="confirm-title">
+  <form id="confirm-form" autocomplete="off">
+    <h2 id="confirm-title">Confirm</h2>
+    <p id="confirm-desc"></p>
+    <dl class="sheet-facts" id="confirm-facts" hidden></dl>
+    <div id="confirm-diff" hidden><h3 class="lbl">Exact change</h3><pre class="mono"></pre></div>
+    <p class="warnbox" id="confirm-warn" hidden></p>
+    <label for="confirm-reason" id="confirm-reason-label">Reason (optional, recorded in the Journal)</label>
+    <input id="confirm-reason" type="text" maxlength="300" autocomplete="off">
+    <p class="sheet-note" id="confirm-note"><span class="dr" aria-hidden="true"></span> <span id="confirm-note-text">You get an action ID and a Journal entry. The target reads <em>requested</em> until its owning tool confirms it.</span></p>
+    <div class="actions">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary" id="confirm-submit">Confirm</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script src="repos.js"></script>
+<script src="shell.js"></script>
+<script src="filters.js"></script>
+<script src="prs.js"></script>
+<script src="operations.js"></script>
+<script src="recovery.js"></script>
+<script src="supervisor.js"></script>
+<script src="capacity.js"></script>
+<script src="overflow.js"></script>
+<script src="artifact-storage.js"></script>
+<script src="scheduler.js"></script>
+<script src="catalog.js"></script>
+<script src="lane.js"></script>
+<script src="failures.js"></script>
+<script src="job-stats.js"></script>
+<script src="coordination.js"></script>
+<script src="coordination-control.js"></script>
+<script src="coordination-observe.js"></script>
+<script src="coordination-maintenance.js"></script>
+<script src="coordination-access.js"></script>
+<script src="page-now.js"></script>
+<script src="page-fleet.js"></script>
+<script src="page-capacity.js"></script>
+<script src="page-jobs.js"></script>
+<script src="page-prs.js"></script>
+<script src="page-releases.js"></script>
+<script src="page-coordination.js"></script>
+<script src="page-journal.js"></script>
+<script src="page-settings.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

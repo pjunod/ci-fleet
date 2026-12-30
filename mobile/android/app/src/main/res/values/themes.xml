@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The renderings are a dark design; no light theme exists (PLAN.md U11). -->
+    <style name="Theme.CIFleet" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/canvas</item>
+        <item name="android:statusBarColor">@color/canvas</item>
+        <item name="android:navigationBarColor">@color/bar</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <color name="canvas">#10151E</color>
+    <color name="bar">#181E2A</color>
+</resources>

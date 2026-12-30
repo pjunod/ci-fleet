@@ -1,0 +1,54 @@
+{
+ "schema_version": 1,
+ "now": 1795875480,
+ "request": {
+  "id": "3f9c12abea602675de5e3a9f64cec5fe",
+  "seq": 2,
+  "kind": "intent",
+  "state": "pending",
+  "requester": {
+   "login": "sam",
+   "harness": "codex",
+   "session": "41b0e7d2-codex-thread",
+   "effort": "E-4E7F29B898"
+  },
+  "resources": [
+   "host:host2"
+  ],
+  "summary": "kernel update and reboot",
+  "detail": {
+   "intent": {
+    "summary": "kernel update and reboot",
+    "resources": [
+     "host:host2"
+    ],
+    "disruptive": true,
+    "ttl": 2700
+   }
+  },
+  "conflicts": [
+   {
+    "id": "81d2e08137f33a087ec91f95e9058713",
+    "kind": "host",
+    "resources": [
+     "host:host2"
+    ],
+    "holder": {
+     "login": "sam",
+     "harness": "claude",
+     "session": "7f3a91c2-claude-session",
+     "effort": "E-BCB7774B8E"
+    },
+    "expires_at": 1795879800,
+    "text": "host 81d2e081 held by sam/claude/7f3a91c2-claude-session until 1795879800"
+   }
+  ],
+  "outcome": {},
+  "reason": null,
+  "decided_by": null,
+  "action_id": "3f9c12ab9afad5ab4bae8b9be39626c9",
+  "created_at": 1795875060,
+  "expires_at": 1795918260,
+  "decided_at": null
+ }
+}

@@ -1,0 +1,219 @@
+{
+ "schema_version": 1,
+ "state": "ok",
+ "live": true,
+ "reason": "",
+ "age": 4,
+ "now": 1795875480,
+ "host": "host3",
+ "generated_at": 1795875476,
+ "tick": {
+  "ok": true,
+  "error": null,
+  "gathered": true
+ },
+ "config": {
+  "repo": "acme/api",
+  "region": "us-east-1",
+  "wait_threshold_s": 600,
+  "launch_spacing_s": 180,
+  "idle_limit_s": 1200,
+  "max_lifetime_s": 28800,
+  "monthly_ceiling_vm_hours": 400.0,
+  "launch_template_versions": [
+   "$Default"
+  ]
+ },
+ "paused": false,
+ "breaker": {
+  "failed": 0,
+  "threshold": 3,
+  "window_s": 7200,
+  "tripped": false
+ },
+ "mirror": {
+  "ready": true
+ },
+ "pools": [
+  {
+   "name": "heavy",
+   "labels": [
+    "ci-nonvoter-heavy-amd64",
+    "ci-nonvoter-compile-amd64"
+   ],
+   "exact": false,
+   "max_vms": 4,
+   "markets": [
+    [
+     "r7a.xlarge",
+     false
+    ],
+    [
+     "r6a.xlarge",
+     false
+    ],
+    [
+     "m7a.2xlarge",
+     false
+    ]
+   ],
+   "wait_threshold_s": 600,
+   "launch_spacing_s": 180,
+   "idle_limit_s": 1200,
+   "one_job": false,
+   "monthly_ceiling_vm_hours": null,
+   "vms": [
+    "heavy-1",
+    "heavy-2"
+   ],
+   "note": "",
+   "live_vms": 2,
+   "draining": 0,
+   "outlook": {
+    "pool": "heavy",
+    "waiting": 0,
+    "old": 0,
+    "coming": 1,
+    "serving": 2,
+    "max_vms": 4,
+    "spacing_until": 1795874160,
+    "next_threshold": null,
+    "wait_threshold_s": 600,
+    "ceiling_used": 7.5,
+    "ceiling": 400.0,
+    "own_ceiling": false,
+    "held": "covered"
+   },
+   "hold": ""
+  }
+ ],
+ "vms": [
+  {
+   "instance_id": "heavy-1",
+   "name": "gha-cloud-overflow-heavy-1",
+   "pool": "heavy",
+   "type": "r7a.xlarge",
+   "spot": false,
+   "zone": "us-east-1a",
+   "phase": "ready",
+   "launched": 1795873980.0,
+   "prepared": 1795874100.0,
+   "terminated": null,
+   "idle_since": null,
+   "drain_reason": null,
+   "drain_started": null,
+   "missing_since": null,
+   "prepare_failures": 0,
+   "runner_id": 68,
+   "aws_state": "running",
+   "spot_status": null,
+   "runner_active": true,
+   "job_running": true,
+   "forge_status": "active",
+   "state": "busy",
+   "uptime": 1500.0
+  },
+  {
+   "instance_id": "heavy-2",
+   "name": "gha-cloud-overflow-heavy-2",
+   "pool": "heavy",
+   "type": "r7a.xlarge",
+   "spot": false,
+   "zone": "us-east-1a",
+   "phase": "ready",
+   "launched": 1795873980.0,
+   "prepared": 1795874100.0,
+   "terminated": null,
+   "idle_since": 1795875120.0,
+   "drain_reason": null,
+   "drain_started": null,
+   "missing_since": null,
+   "prepare_failures": 0,
+   "runner_id": 69,
+   "aws_state": "running",
+   "spot_status": null,
+   "runner_active": true,
+   "job_running": false,
+   "forge_status": "idle",
+   "state": "ready",
+   "uptime": 1500.0
+  }
+ ],
+ "last_known_vms": [
+  {
+   "instance_id": "heavy-1",
+   "name": "gha-cloud-overflow-heavy-1",
+   "pool": "heavy",
+   "type": "r7a.xlarge",
+   "spot": false,
+   "zone": "us-east-1a",
+   "phase": "ready",
+   "launched": 1795873980.0,
+   "prepared": 1795874100.0,
+   "terminated": null,
+   "idle_since": null,
+   "drain_reason": null,
+   "drain_started": null,
+   "missing_since": null,
+   "prepare_failures": 0,
+   "runner_id": 68,
+   "aws_state": "running",
+   "spot_status": null,
+   "runner_active": true,
+   "job_running": true,
+   "forge_status": "active",
+   "state": "busy",
+   "uptime": 1500.0
+  },
+  {
+   "instance_id": "heavy-2",
+   "name": "gha-cloud-overflow-heavy-2",
+   "pool": "heavy",
+   "type": "r7a.xlarge",
+   "spot": false,
+   "zone": "us-east-1a",
+   "phase": "ready",
+   "launched": 1795873980.0,
+   "prepared": 1795874100.0,
+   "terminated": null,
+   "idle_since": 1795875120.0,
+   "drain_reason": null,
+   "drain_started": null,
+   "missing_since": null,
+   "prepare_failures": 0,
+   "runner_id": 69,
+   "aws_state": "running",
+   "spot_status": null,
+   "runner_active": true,
+   "job_running": false,
+   "forge_status": "idle",
+   "state": "ready",
+   "uptime": 1500.0
+  }
+ ],
+ "waiting": [],
+ "spend": {
+  "month_start": 1793491200.0,
+  "vm_hours": 0.8311111111111111,
+  "ceiling": 400.0,
+  "total_vm_hours": 0.8311111111111111,
+  "own_ceilings": [],
+  "by_shape": [
+   {
+    "pool": "heavy",
+    "type": "r7a.xlarge",
+    "spot": false,
+    "vm_hours": 0.8311111111111111,
+    "rate": 0.304,
+    "cost": 0.25265777777777776
+   }
+  ],
+  "cost": 0.25265777777777776,
+  "uncosted_hours": 0.0,
+  "estimate": true
+ },
+ "closed": [],
+ "lost_complete": true,
+ "events": [],
+ "stray_runners": []
+}

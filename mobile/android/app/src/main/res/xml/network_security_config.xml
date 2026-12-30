@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain HTTP is permitted here because this file can name hosts and not address ranges, and a
+     collector on the operator's LAN or tailnet is an address (docs/mobile/PLAN.md D4; the iOS app
+     sets NSAllowsLocalNetworking for the same reason). Which origins it is used for is decided in
+     CollectorEndpoint: this device, 10/8, 172.16/12, 192.168/16, fc00::/7 and 100.64/10; anything
+     else is HTTPS, and the client follows no redirect away from the collector's origin. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <!-- A debuggable build also trusts authorities the person installed on the device: the fixture's
+         local one (tests/coordination_fixture.py with its tls option). A release build trusts the system's only;
+         a collector's certificate is a public one (docs/mobile/ACCESS.md). -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

@@ -1,0 +1,45 @@
+{
+ "schema": 1,
+ "devices": [
+  {
+   "device_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+   "name": "iPhone 17e",
+   "platform": "ios",
+   "environment": "development",
+   "login": "sam",
+   "app_build": "0.1 (2)",
+   "session": "ios-0a1b2c3d",
+   "registered_at": 1795875480,
+   "refreshed_at": 1795875480,
+   "has_token": true,
+   "dead_at": null,
+   "dead_reason": null,
+   "last_delivery": null,
+   "watching": 2
+  },
+  {
+   "device_id": "android-5f6a7b8c9d0e",
+   "name": "Pixel 9",
+   "platform": "android",
+   "environment": "production",
+   "login": "sam",
+   "app_build": "0.1 (1)",
+   "session": "android-5f6a7b8c",
+   "registered_at": 1795875480,
+   "refreshed_at": 1795875480,
+   "has_token": true,
+   "dead_at": null,
+   "dead_reason": null,
+   "last_delivery": null,
+   "watching": 2
+  }
+ ],
+ "push": {
+  "state": "not_delivering",
+  "detail": "`ci-fleet-notifier` has never reported to this collector.",
+  "since": 1795875480,
+  "configured": true,
+  "devices": 2,
+  "notifier": null
+ }
+}
