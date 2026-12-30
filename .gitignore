@@ -1,0 +1,17 @@
+ci-fleet.fleet.json
+__pycache__/
+*.db
+*.db-wal
+*.db-shm
+
+.DS_Store
+.env
+.venv/
+*.pem
+*.key
+*.token
+*.p12
+*.jks
+*.keystore
+*.sqlite3*
+local.properties
