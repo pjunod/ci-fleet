@@ -1,0 +1,8 @@
+{
+  "_comment": "Merge this fragment into the private collector configuration; provision the certificate/key before install. Match client_url to the certificate SAN. No automatic recovery is authorized by TLS.",
+  "tls": {
+    "certificate_file": "$CREDENTIALS_DIRECTORY/tls.crt",
+    "private_key_file": "$CREDENTIALS_DIRECTORY/tls.key",
+    "client_url": "https://forge.example.org:8790"
+  }
+}

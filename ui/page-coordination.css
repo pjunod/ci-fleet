@@ -1,0 +1,103 @@
+/* Styles for page-coordination.js only. Shared shell and tokens: shell.css. */
+.co-page .page-title { flex-basis: 100%; }
+.co-page .page-head { margin-bottom: 8px; }
+.co-page .page-actions { flex: 1; align-items: center; gap: 10px; }
+.co-page .co-push { margin-left: auto; }
+.co-flabel { font-size: 13px; color: var(--dim2); margin-left: 12px; }
+.co-fseg button { padding: 6px 14px; border-radius: 7px; font-size: 13px; color: var(--dim); background: none; border: 0; cursor: pointer; }
+.co-fseg button:hover { color: var(--ink); }
+.co-fseg button[aria-current="page"] { background: var(--selected); color: var(--ink); }
+
+/* glyphs */
+.g { font-size: 12px; line-height: 1; display: inline-block; width: 1em; text-align: center; }
+.g-blue { color: var(--blue); } .g-orange { color: var(--orange); } .g-grey { color: var(--grey); }
+.co-o { color: var(--orange-t); }
+.chip.o { color: var(--orange-t); border-color: var(--orange); }
+
+/* Inbox: main column and the holds summary on the right, divided by a hairline that runs the page height */
+.co-split { display: grid; grid-template-columns: minmax(0, 1fr) 452px; margin: -28px -32px -56px 0; min-height: 100vh; }
+.co-main { padding: 28px 28px 56px 0; min-width: 0; }
+.co-aside { border-left: 1px solid var(--line); padding: 28px 28px 56px; }
+
+/* sections: an uppercase label over a hairline, rows divided by hairlines; no cards */
+.co-sec { margin-top: 22px; }
+.co-sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.co-sechead .lbl { margin: 0; }
+.co-right, .co-sechead > a { font-size: 13px; color: var(--dim); }
+.co-sechead > a { color: var(--blue-t); }
+.co-meta { color: var(--dim); font-size: 13px; margin: 4px 0 0; }
+.co-note { color: var(--dim2); font-size: 13px; margin: 14px 0 0; }
+.co-lead { color: var(--dim); margin: 0 0 6px; }
+.co-empty { color: var(--dim); padding: 14px 0; margin: 0; border-bottom: 1px solid var(--line); }
+.co-warn { color: var(--orange-t); font-size: 13px; margin: 6px 0 0; }
+.co-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.co-res { color: var(--blue-t); }
+
+/* fleet controller band */
+.co-ctl { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.co-ctl-line { font-size: 15px; font-weight: 600; }
+.co-ctl .btn { height: 32px; }
+.co-form { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.co-form label { display: flex; flex-direction: column; gap: 4px; }
+.co-form input, .co-form select { height: 32px; border-radius: 8px; border: 1px solid var(--line2); background: var(--raised); color: var(--ink); padding: 0 10px; }
+.co-form .co-note { flex-basis: 100%; margin: 0; }
+
+/* a request that needs a decision */
+.co-req { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.co-req-top { display: flex; justify-content: space-between; align-items: center; }
+.co-tags { display: flex; gap: 8px; }
+.co-req-title { font-size: 16px; font-weight: 600; margin: 12px 0 0; }
+.co-req-title a, .co-qtitle a { color: var(--blue-t); }
+.co-conf-h { color: var(--orange-t); margin: 16px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.co-lines { list-style: none; margin: 0; padding: 0; }
+.co-lines li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.co-lines li:last-child { border-bottom: 0; }
+.co-req-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.co-req-actions > a { font-size: 13px; }
+.co-qrow, .co-urow { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.co-qtitle { font-weight: 600; }
+
+/* holds summary */
+.co-aside > .co-sechead { padding-bottom: 12px; }
+.co-hostblock { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.co-hb-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.co-host { font: 600 14px var(--mono); color: var(--blue-t); }
+.co-hb-line { font-size: 13px; color: var(--dim); margin-top: 4px; }
+.co-hb-line a { color: var(--blue-t); }
+.co-newbtn { margin-top: 16px; height: 36px; }
+
+/* tables: 36 px rows, hairlines, uppercase heads */
+.co-tbl { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; }
+.co-tbl th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim2); font-weight: 600; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: bottom; }
+.co-tbl td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.co-tbl td.r, .co-tbl th.r { text-align: right; }
+.co-holds td:nth-child(3) { min-width: 300px; }
+.co-holds td:nth-child(2) { width: 110px; }
+
+/* New hold panel: the existing request and declare forms */
+.co-new .seg { margin: 12px 0; }
+.co-newform .coord-section { margin: 0; }
+
+/* entity pages */
+.co-ehead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 8px 0 4px; }
+.co-crumb { margin: 0 0 4px; font-size: 13px; color: var(--dim2); }
+.co-etitle { font-size: 22px; line-height: 28px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.co-facts { display: grid; grid-template-columns: 160px minmax(0, 1fr); margin: 0; font-size: 13px; }
+.co-facts dt, .co-facts dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.co-facts dt { color: var(--dim2); }
+
+@media (max-width: 1100px) {
+  .co-split { grid-template-columns: 1fr; margin: 0; min-height: 0; }
+  .co-main { padding: 0; }
+  .co-aside { border-left: 0; padding: 0; margin-top: 24px; }
+}
+.co-page .tablewrap { border: 0; background: none; border-radius: 0; padding: 0; }
+.co-page .btn.sm, .co-page .btn { white-space: nowrap; }
+
+/* Occupancy and Access reuse the coordination surfaces' parts: hairlines instead of their cards */
+.co-legacy .kpis { gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.co-legacy .kpi { background: none; border: 0; border-radius: 0; border-right: 1px solid var(--line); padding: 14px 20px; }
+.co-legacy .kpi:first-child { padding-left: 0; }
+.co-legacy .kpi:last-child { border-right: 0; }
+.co-legacy .card { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+.co-legacy .warnbox { background: none; border: 0; border-left: 2px solid var(--orange); border-radius: 0; padding: 4px 0 4px 14px; }

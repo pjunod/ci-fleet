@@ -1,0 +1,344 @@
+[
+ {
+  "name": "device-registered",
+  "path": "/api/devices",
+  "authorization": "token",
+  "request": {
+   "device_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+   "platform": "ios",
+   "environment": "development",
+   "push_token": "abababababababababababababababababababababababababababababababab",
+   "name": "iPhone 17e",
+   "app_build": "0.1 (1)",
+   "session": "ios-0a1b2c3d"
+  },
+  "status": 200,
+  "body": {
+   "device": {
+    "device_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "name": "iPhone 17e",
+    "platform": "ios",
+    "environment": "development",
+    "login": "sam",
+    "app_build": "0.1 (1)",
+    "session": "ios-0a1b2c3d",
+    "registered_at": 1795875480,
+    "refreshed_at": 1795875480,
+    "has_token": true,
+    "dead_at": null,
+    "dead_reason": null,
+    "last_delivery": null
+   },
+   "device_token": "2222222222222222222222222222222222222222222222222222222222222222",
+   "created": true
+  }
+ },
+ {
+  "name": "device-registered-android",
+  "path": "/api/devices",
+  "authorization": "token",
+  "request": {
+   "device_id": "android-5f6a7b8c9d0e",
+   "platform": "android",
+   "push_token": "fcm-registration-token-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "name": "Pixel 9",
+   "app_build": "0.1 (1)",
+   "session": "android-5f6a7b8c"
+  },
+  "status": 200,
+  "body": {
+   "device": {
+    "device_id": "android-5f6a7b8c9d0e",
+    "name": "Pixel 9",
+    "platform": "android",
+    "environment": "production",
+    "login": "sam",
+    "app_build": "0.1 (1)",
+    "session": "android-5f6a7b8c",
+    "registered_at": 1795875480,
+    "refreshed_at": 1795875480,
+    "has_token": true,
+    "dead_at": null,
+    "dead_reason": null,
+    "last_delivery": null
+   },
+   "device_token": "1111111111111111111111111111111111111111111111111111111111111111",
+   "created": true
+  }
+ },
+ {
+  "name": "device-read-only",
+  "path": "/api/devices",
+  "authorization": "token",
+  "request": {
+   "device_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+   "platform": "ios",
+   "environment": "development",
+   "push_token": "abababababababababababababababababababababababababababababababab",
+   "name": "iPhone 17e",
+   "app_build": "0.1 (1)",
+   "session": "ios-0a1b2c3d"
+  },
+  "status": 403,
+  "body": {
+   "error": "sam cannot operate the acme fleet"
+  }
+ },
+ {
+  "name": "device-no-token",
+  "path": "/api/devices",
+  "authorization": "",
+  "request": {
+   "device_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+   "platform": "ios",
+   "environment": "development",
+   "push_token": "abababababababababababababababababababababababababababababababab",
+   "name": "iPhone 17e",
+   "app_build": "0.1 (1)",
+   "session": "ios-0a1b2c3d"
+  },
+  "status": 401,
+  "body": {
+   "error": "sign in: send Authorization: token <your forge token>"
+  }
+ },
+ {
+  "name": "device-invalid",
+  "path": "/api/devices",
+  "authorization": "token",
+  "request": {
+   "device_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+   "platform": "ios",
+   "environment": "development",
+   "push_token": "not a token",
+   "name": "iPhone 17e",
+   "app_build": "0.1 (1)",
+   "session": "ios-0a1b2c3d"
+  },
+  "status": 400,
+  "body": {
+   "error": "push_token must be the token the push service gave this device (lower-case hex)"
+  }
+ },
+ {
+  "name": "device-push-refreshed",
+  "path": "/api/devices/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/push",
+  "authorization": "Device",
+  "request": {
+   "push_token": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+   "app_build": "0.1 (2)"
+  },
+  "status": 200,
+  "body": {
+   "device": {
+    "device_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "name": "iPhone 17e",
+    "platform": "ios",
+    "environment": "development",
+    "login": "sam",
+    "app_build": "0.1 (2)",
+    "session": "ios-0a1b2c3d",
+    "registered_at": 1795875480,
+    "refreshed_at": 1795875480,
+    "has_token": true,
+    "dead_at": null,
+    "dead_reason": null,
+    "last_delivery": null
+   }
+  }
+ },
+ {
+  "name": "device-push-wrong-token",
+  "path": "/api/devices/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/push",
+  "authorization": "Device",
+  "request": {
+   "push_token": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"
+  },
+  "status": 401,
+  "body": {
+   "error": "that is not this device's token, or its registration has lapsed; register the device again"
+  }
+ },
+ {
+  "name": "watch-started",
+  "path": "/api/devices/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/watch",
+  "authorization": "Device",
+  "request": {
+   "action_id": "52c9b77861240d6e3be66fc8ce4055b0"
+  },
+  "status": 200,
+  "body": {
+   "watching": true,
+   "action_id": "52c9b77861240d6e3be66fc8ce4055b0",
+   "live_activity": false
+  }
+ },
+ {
+  "name": "watch-live-activity",
+  "path": "/api/devices/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/watch",
+  "authorization": "Device",
+  "request": {
+   "action_id": "52c9b77861240d6e3be66fc8ce4055b0",
+   "activity_token": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+  },
+  "status": 200,
+  "body": {
+   "watching": true,
+   "action_id": "52c9b77861240d6e3be66fc8ce4055b0",
+   "live_activity": true
+  }
+ },
+ {
+  "name": "watch-stopped",
+  "path": "/api/devices/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/watch",
+  "authorization": "Device",
+  "request": {
+   "action_id": "52c9b77861240d6e3be66fc8ce4055b0",
+   "watch": false
+  },
+  "status": 200,
+  "body": {
+   "watching": false,
+   "action_id": "52c9b77861240d6e3be66fc8ce4055b0"
+  }
+ },
+ {
+  "name": "device-revoked",
+  "path": "/api/devices/android-5f6a7b8c9d0e/revoke",
+  "authorization": "token",
+  "request": {},
+  "status": 200,
+  "body": {
+   "revoked": true,
+   "device_id": "android-5f6a7b8c9d0e"
+  }
+ },
+ {
+  "name": "device-revoked-again",
+  "path": "/api/devices/android-5f6a7b8c9d0e/revoke",
+  "authorization": "token",
+  "request": {},
+  "status": 200,
+  "body": {
+   "revoked": false,
+   "device_id": "android-5f6a7b8c9d0e"
+  }
+ },
+ {
+  "name": "signout-removes-devices",
+  "path": "/api/signout",
+  "authorization": "token",
+  "request": {},
+  "status": 200,
+  "body": {
+   "signed_out": true
+  }
+ },
+ {
+  "name": "devices-after-signout",
+  "path": "/api/devices",
+  "authorization": "",
+  "request": null,
+  "status": 200,
+  "body": {
+   "schema": 1,
+   "devices": [],
+   "push": {
+    "state": "idle",
+    "detail": "No device is registered for push.",
+    "since": null,
+    "configured": true,
+    "devices": 0,
+    "notifier": {
+     "reported_at": 1795875495,
+     "version": "1",
+     "apns": {
+      "state": "ok",
+      "detail": ""
+     },
+     "fcm": {
+      "state": "unavailable",
+      "detail": "no Firebase service account is configured for the notifier (fcm.service_account_file)"
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "device-owned-by-another",
+  "path": "/api/devices",
+  "authorization": "token",
+  "request": {
+   "device_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+   "platform": "ios",
+   "environment": "development",
+   "push_token": "abababababababababababababababababababababababababababababababab",
+   "name": "iPhone 17e",
+   "app_build": "0.1 (1)",
+   "session": "ios-0a1b2c3d"
+  },
+  "status": 403,
+  "body": {
+   "error": "this device is registered to sam; they register it again, or revoke it first"
+  }
+ },
+ {
+  "name": "device-push-lapsed",
+  "path": "/api/devices/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/push",
+  "authorization": "Device",
+  "request": {
+   "push_token": "abababababababababababababababababababababababababababababababab"
+  },
+  "status": 401,
+  "body": {
+   "error": "that is not this device's token, or its registration has lapsed; register the device again"
+  }
+ },
+ {
+  "name": "devices-lapsed",
+  "path": "/api/devices",
+  "authorization": "",
+  "request": null,
+  "status": 200,
+  "body": {
+   "schema": 1,
+   "devices": [
+    {
+     "device_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+     "name": "iPhone 17e",
+     "platform": "ios",
+     "environment": "development",
+     "login": "sam",
+     "app_build": "0.1 (1)",
+     "session": "ios-0a1b2c3d",
+     "registered_at": 1795875495,
+     "refreshed_at": 1795875495,
+     "has_token": false,
+     "dead_at": 1798467495,
+     "dead_reason": "Registration lapsed: its operator's token was not confirmed by the forge; sign in on the device to register it again",
+     "last_delivery": null,
+     "watching": 0
+    }
+   ],
+   "push": {
+    "state": "not_delivering",
+    "detail": "`ci-fleet-notifier` has stopped reporting to this collector.",
+    "since": 1795875495,
+    "configured": true,
+    "devices": 1,
+    "notifier": {
+     "reported_at": 1795875495,
+     "version": "1",
+     "apns": {
+      "state": "ok",
+      "detail": ""
+     },
+     "fcm": {
+      "state": "unavailable",
+      "detail": "no Firebase service account is configured for the notifier (fcm.service_account_file)"
+     }
+    }
+   }
+  }
+ }
+]

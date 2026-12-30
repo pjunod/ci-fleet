@@ -1,0 +1,295 @@
+{
+ "schema_version": 1,
+ "now": 1795875480,
+ "mode": {
+  "mode": "off",
+  "paused": false,
+  "by": null,
+  "at": null
+ },
+ "controller": {
+  "state": "idle",
+  "explanation": "no evaluation yet"
+ },
+ "inputs": null,
+ "settings": {
+  "min_requests_per_hour": 4,
+  "engage_wait_factor": 2.0,
+  "engage_checks": 3,
+  "disengage_wait_factor": 0.5,
+  "disengage_minutes": 10,
+  "min_dwell_minutes": 30,
+  "stale_minutes": 3,
+  "size_cap": 4,
+  "p_window": 30,
+  "evidence_hours": 24,
+  "size_p_cap": 0.08,
+  "size_p_4": 0.15,
+  "size_p_2": 0.22,
+  "trip_p": 0.25,
+  "trip_flake": 0.1,
+  "rearm_minutes": 30,
+  "ledger_flakes": 2,
+  "reserved_slots": 1,
+  "borrow_slots": true,
+  "use_overflow": false,
+  "redispatches": 1,
+  "shadow": true,
+  "lane_p50_default_minutes": 25,
+  "min_outcomes": 5,
+  "no_run_minutes": 10,
+  "max_queue_minutes": 30
+ },
+ "kpis": {
+  "heavy_runs": 0,
+  "unrequested_runs": 0,
+  "batch_runs": 0,
+  "passed_prs": 0,
+  "landed_prs": 0,
+  "runs_per_merged_pr": null,
+  "runs_per_passed_pr": null,
+  "shadow_runs": 0,
+  "shadow_solo": 0,
+  "shadow_runs_per_verdict": null,
+  "shadow_saved": 0,
+  "verdict_p90": null,
+  "wasted_24h": 0,
+  "requests_24h": 0,
+  "wasted_share": null,
+  "needs_you": 0
+ },
+ "rearm": null,
+ "active": [],
+ "shadow_open": [],
+ "last24h": [
+  {
+   "hour": 1795791600,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795795200,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795798800,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795802400,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795806000,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795809600,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795813200,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795816800,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795820400,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795824000,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795827600,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795831200,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795834800,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795838400,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795842000,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795845600,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795849200,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795852800,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795856400,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795860000,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795863600,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795867200,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795870800,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  },
+  {
+   "hour": 1795874400,
+   "requests": 0,
+   "engaged": 0,
+   "saved": 0
+  }
+ ],
+ "config": {
+  "label": "lane",
+  "workflow": "main-fast-lane.yml",
+  "gate_job": "Main promotion gate"
+ },
+ "built": {
+  "batch_execution": false,
+  "why": "no batch forge identity is configured (lane.bot_token_file): requests run solo"
+ },
+ "batches": [],
+ "batch_counts": {},
+ "queue": [],
+ "sessions": [],
+ "history": {
+  "days": [
+   {
+    "day": 1795305600,
+    "runs": 0,
+    "verdicts": 0,
+    "passed": 0,
+    "shadow_runs": 0,
+    "shadow_solo": 0,
+    "engaged_minutes": 0
+   },
+   {
+    "day": 1795392000,
+    "runs": 0,
+    "verdicts": 0,
+    "passed": 0,
+    "shadow_runs": 0,
+    "shadow_solo": 0,
+    "engaged_minutes": 0
+   },
+   {
+    "day": 1795478400,
+    "runs": 0,
+    "verdicts": 0,
+    "passed": 0,
+    "shadow_runs": 0,
+    "shadow_solo": 0,
+    "engaged_minutes": 0
+   },
+   {
+    "day": 1795564800,
+    "runs": 0,
+    "verdicts": 0,
+    "passed": 0,
+    "shadow_runs": 0,
+    "shadow_solo": 0,
+    "engaged_minutes": 0
+   },
+   {
+    "day": 1795651200,
+    "runs": 0,
+    "verdicts": 0,
+    "passed": 0,
+    "shadow_runs": 0,
+    "shadow_solo": 0,
+    "engaged_minutes": 0
+   },
+   {
+    "day": 1795737600,
+    "runs": 0,
+    "verdicts": 0,
+    "passed": 0,
+    "shadow_runs": 0,
+    "shadow_solo": 0,
+    "engaged_minutes": 0
+   },
+   {
+    "day": 1795824000,
+    "runs": 0,
+    "verdicts": 0,
+    "passed": 0,
+    "shadow_runs": 0,
+    "shadow_solo": 0,
+    "engaged_minutes": 0
+   }
+  ],
+  "batches": []
+ },
+ "flakes": [],
+ "controller_log": [],
+ "error": null,
+ "fresh": true
+}

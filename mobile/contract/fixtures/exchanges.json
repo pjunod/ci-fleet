@@ -1,0 +1,1310 @@
+[
+ {
+  "name": "whoami",
+  "path": "/api/whoami",
+  "token": "fixture",
+  "request": {},
+  "status": 200,
+  "body": {
+   "login": "sam",
+   "can_write": true,
+   "org": "acme",
+   "address": "127.0.0.1",
+   "address_allowed": true
+  }
+ },
+ {
+  "name": "whoami-read-only",
+  "path": "/api/whoami",
+  "token": "fixture-ro",
+  "request": {},
+  "status": 200,
+  "body": {
+   "login": "sam",
+   "can_write": false,
+   "org": "acme",
+   "address": "127.0.0.1",
+   "address_allowed": true
+  }
+ },
+ {
+  "name": "drain-accepted",
+  "path": "/api/control",
+  "token": "fixture",
+  "request": {
+   "action": "drain",
+   "target": "runner 61",
+   "reason": "ahead of host2 kernel update",
+   "request_id": "11111111111111111111111111111111"
+  },
+  "status": 200,
+  "body": {
+   "ok": true,
+   "result": "queued for host2",
+   "action_id": "0ff98a772f76e2fa7861240d6e3be66f",
+   "transport": "legacy_volatile"
+  }
+ },
+ {
+  "name": "drain-repeated",
+  "path": "/api/control",
+  "token": "fixture",
+  "request": {
+   "action": "drain",
+   "target": "runner 61",
+   "reason": "ahead of host2 kernel update",
+   "request_id": "11111111111111111111111111111111"
+  },
+  "status": 200,
+  "body": {
+   "ok": true,
+   "result": "already recorded: queued_volatile; not replayed",
+   "action_id": "0ff98a772f76e2fa7861240d6e3be66f",
+   "transport": "legacy_volatile",
+   "replayed": true,
+   "state": "queued_volatile"
+  }
+ },
+ {
+  "name": "drain-refused",
+  "path": "/api/control",
+  "token": "fixture",
+  "request": {
+   "action": "drain",
+   "target": "store-01",
+   "request_id": "22222222222222222222222222222222"
+  },
+  "status": 409,
+  "body": {
+   "ok": false,
+   "error": "no reporting agent can drain store-01",
+   "action_id": "0a0c06b2af33d15ec69dc791de96e2b5",
+   "transport": "legacy_volatile"
+  }
+ },
+ {
+  "name": "control-read-only",
+  "path": "/api/control",
+  "token": "fixture-ro",
+  "request": {
+   "action": "drain",
+   "target": "runner 61",
+   "reason": "ahead of host2 kernel update",
+   "request_id": "33333333333333333333333333333333"
+  },
+  "status": 403,
+  "body": {
+   "error": "sam cannot operate the acme fleet: it needs to own or administer acme or push to acme/api"
+  }
+ },
+ {
+  "name": "control-no-token",
+  "path": "/api/control",
+  "token": "",
+  "request": {
+   "action": "drain",
+   "target": "runner 61",
+   "reason": "ahead of host2 kernel update",
+   "request_id": "44444444444444444444444444444444"
+  },
+  "status": 401,
+  "body": {
+   "error": "sign in with your Forgejo token"
+  }
+ },
+ {
+  "name": "control-address-refused",
+  "path": "/api/control",
+  "token": "fixture",
+  "request": {
+   "action": "drain",
+   "target": "runner 61",
+   "reason": "ahead of host2 kernel update",
+   "request_id": "55555555555555555555555555555555"
+  },
+  "status": 403,
+  "body": {
+   "error": "controls are not accepted from this address"
+  }
+ },
+ {
+  "name": "whoami-address-refused",
+  "path": "/api/whoami",
+  "token": "fixture",
+  "request": {},
+  "status": 200,
+  "body": {
+   "login": "sam",
+   "can_write": true,
+   "org": "acme",
+   "address": "127.0.0.1",
+   "address_allowed": false
+  }
+ },
+ {
+  "name": "action-offered",
+  "path": "/api/actions/0ff98a772f76e2fa7861240d6e3be66f",
+  "token": "",
+  "request": null,
+  "status": 200,
+  "body": {
+   "schema_version": 1,
+   "journal_watermark": 25,
+   "oldest_available_seq": 1,
+   "oldest_available_at": 1795867680,
+   "retention_generation": 0,
+   "pending_journal_events": 0,
+   "journal_complete": true,
+   "retention_days": 90,
+   "action": {
+    "action_id": "0ff98a772f76e2fa7861240d6e3be66f",
+    "incident_id": null,
+    "command_id": "f869df0fc700b538",
+    "actor": "sam",
+    "origin": "operator",
+    "action": "drain",
+    "transport": "legacy_volatile",
+    "state": "queued_volatile",
+    "version": 2,
+    "protection": "potentially_active",
+    "created_at": 1795875480,
+    "updated_at": 1795875480,
+    "target": {
+     "action": "drain",
+     "reason": "ahead of host2 kernel update",
+     "repo": null,
+     "target": "runner 61"
+    },
+    "evidence": {
+     "collector_generation": 1,
+     "expires_at": 1795875540,
+     "owner": "host2",
+     "owner_role": "host",
+     "queued_at": 1795875480,
+     "target": "runner 61",
+     "uuid": "uuid-runner-61"
+    },
+    "verification": {
+     "level": "unverified"
+    },
+    "resolution": {}
+   }
+  }
+ },
+ {
+  "name": "action-reported",
+  "path": "/api/actions/0ff98a772f76e2fa7861240d6e3be66f",
+  "token": "",
+  "request": null,
+  "status": 200,
+  "body": {
+   "schema_version": 1,
+   "journal_watermark": 27,
+   "oldest_available_seq": 1,
+   "oldest_available_at": 1795867680,
+   "retention_generation": 0,
+   "pending_journal_events": 0,
+   "journal_complete": true,
+   "retention_days": 90,
+   "action": {
+    "action_id": "0ff98a772f76e2fa7861240d6e3be66f",
+    "incident_id": null,
+    "command_id": "f869df0fc700b538",
+    "actor": "sam",
+    "origin": "operator",
+    "action": "drain",
+    "transport": "legacy_volatile",
+    "state": "agent_reported",
+    "version": 4,
+    "protection": "potentially_active",
+    "created_at": 1795875480,
+    "updated_at": 1795875490,
+    "target": {
+     "action": "drain",
+     "reason": "ahead of host2 kernel update",
+     "repo": null,
+     "target": "runner 61"
+    },
+    "evidence": {
+     "collector_generation": 1,
+     "expires_at": 1795875540,
+     "offered_at": 1795875485,
+     "owner": "host2",
+     "owner_role": "host",
+     "queued_at": 1795875480,
+     "result_digest": "f27be4c0c1a3082316654830c0ddf72c59346c1dbb6173899aeaedc4e327e6e5",
+     "target": "runner 61",
+     "uuid": "uuid-runner-61"
+    },
+    "verification": {
+     "level": "unverified"
+    },
+    "resolution": {}
+   }
+  }
+ },
+ {
+  "name": "request-approved",
+  "path": "/api/requests/3f9c12abea602675de5e3a9f64cec5fe/approve",
+  "token": "fixture",
+  "request": {
+   "session": "ios-0a1b2c3d",
+   "harness": "human",
+   "reason": "the release build can move"
+  },
+  "status": 200,
+  "body": {
+   "ok": true,
+   "request": {
+    "id": "3f9c12abea602675de5e3a9f64cec5fe",
+    "seq": 2,
+    "kind": "intent",
+    "state": "approved",
+    "requester": {
+     "login": "sam",
+     "harness": "codex",
+     "session": "41b0e7d2-codex-thread",
+     "effort": "E-4E7F29B898"
+    },
+    "resources": [
+     "host:host2"
+    ],
+    "summary": "kernel update and reboot",
+    "detail": {
+     "intent": {
+      "summary": "kernel update and reboot",
+      "resources": [
+       "host:host2"
+      ],
+      "disruptive": true,
+      "ttl": 2700
+     }
+    },
+    "conflicts": [
+     {
+      "id": "81d2e08137f33a087ec91f95e9058713",
+      "kind": "host",
+      "resources": [
+       "host:host2"
+      ],
+      "holder": {
+       "login": "sam",
+       "harness": "claude",
+       "session": "7f3a91c2-claude-session",
+       "effort": "E-BCB7774B8E"
+      },
+      "expires_at": 1795879800,
+      "text": "host 81d2e081 held by sam/claude/7f3a91c2-claude-session until 1795879800"
+     }
+    ],
+    "outcome": {
+     "claim": "b7fcf64658ce03697c7f5f42593603e6",
+     "overrode": [
+      "81d2e08137f33a087ec91f95e9058713"
+     ]
+    },
+    "reason": "the release build can move",
+    "decided_by": {
+     "login": "sam",
+     "harness": "human",
+     "session": "ios-0a1b2c3d",
+     "effort": null,
+     "as": "human"
+    },
+    "action_id": "3f9c12ab9afad5ab4bae8b9be39626c9",
+    "created_at": 1795875060,
+    "expires_at": 1795918260,
+    "decided_at": 1795875490
+   }
+  }
+ },
+ {
+  "name": "request-already-decided",
+  "path": "/api/requests/3f9c12abea602675de5e3a9f64cec5fe/deny",
+  "token": "fixture",
+  "request": {
+   "session": "ios-0a1b2c3d",
+   "harness": "human",
+   "reason": "too late"
+  },
+  "status": 409,
+  "body": {
+   "error": "it is already approved"
+  }
+ },
+ {
+  "name": "request-queued",
+  "path": "/api/requests/3f9c12abea602675de5e3a9f64cec5fe/queue",
+  "token": "fixture",
+  "request": {
+   "session": "ios-0a1b2c3d",
+   "harness": "human",
+   "reason": "after the release build"
+  },
+  "status": 200,
+  "body": {
+   "ok": true,
+   "request": {
+    "id": "3f9c12abea602675de5e3a9f64cec5fe",
+    "seq": 2,
+    "kind": "intent",
+    "state": "queued",
+    "requester": {
+     "login": "sam",
+     "harness": "codex",
+     "session": "41b0e7d2-codex-thread",
+     "effort": "E-4E7F29B898"
+    },
+    "resources": [
+     "host:host2"
+    ],
+    "summary": "kernel update and reboot",
+    "detail": {
+     "intent": {
+      "summary": "kernel update and reboot",
+      "resources": [
+       "host:host2"
+      ],
+      "disruptive": true,
+      "ttl": 2700
+     }
+    },
+    "conflicts": [
+     {
+      "id": "81d2e08137f33a087ec91f95e9058713",
+      "kind": "host",
+      "resources": [
+       "host:host2"
+      ],
+      "holder": {
+       "login": "sam",
+       "harness": "claude",
+       "session": "7f3a91c2-claude-session",
+       "effort": "E-BCB7774B8E"
+      },
+      "expires_at": 1795879800,
+      "text": "host 81d2e081 held by sam/claude/7f3a91c2-claude-session until 1795879800"
+     }
+    ],
+    "outcome": {},
+    "reason": "after the release build",
+    "decided_by": {
+     "login": "sam",
+     "harness": "human",
+     "session": "ios-0a1b2c3d",
+     "effort": null,
+     "as": "human"
+    },
+    "action_id": "3f9c12ab9afad5ab4bae8b9be39626c9",
+    "created_at": 1795875060,
+    "expires_at": 1795918260,
+    "decided_at": 1795875480
+   }
+  }
+ },
+ {
+  "name": "request-denied",
+  "path": "/api/requests/3f9c12abea602675de5e3a9f64cec5fe/deny",
+  "token": "fixture",
+  "request": {
+   "session": "ios-0a1b2c3d",
+   "harness": "human",
+   "reason": "not during the release build"
+  },
+  "status": 200,
+  "body": {
+   "ok": true,
+   "request": {
+    "id": "3f9c12abea602675de5e3a9f64cec5fe",
+    "seq": 2,
+    "kind": "intent",
+    "state": "denied",
+    "requester": {
+     "login": "sam",
+     "harness": "codex",
+     "session": "41b0e7d2-codex-thread",
+     "effort": "E-4E7F29B898"
+    },
+    "resources": [
+     "host:host2"
+    ],
+    "summary": "kernel update and reboot",
+    "detail": {
+     "intent": {
+      "summary": "kernel update and reboot",
+      "resources": [
+       "host:host2"
+      ],
+      "disruptive": true,
+      "ttl": 2700
+     }
+    },
+    "conflicts": [
+     {
+      "id": "81d2e08137f33a087ec91f95e9058713",
+      "kind": "host",
+      "resources": [
+       "host:host2"
+      ],
+      "holder": {
+       "login": "sam",
+       "harness": "claude",
+       "session": "7f3a91c2-claude-session",
+       "effort": "E-BCB7774B8E"
+      },
+      "expires_at": 1795879800,
+      "text": "host 81d2e081 held by sam/claude/7f3a91c2-claude-session until 1795879800"
+     }
+    ],
+    "outcome": {},
+    "reason": "not during the release build",
+    "decided_by": {
+     "login": "sam",
+     "harness": "human",
+     "session": "ios-0a1b2c3d",
+     "effort": null,
+     "as": "human"
+    },
+    "action_id": "3f9c12ab9afad5ab4bae8b9be39626c9",
+    "created_at": 1795875060,
+    "expires_at": 1795918260,
+    "decided_at": 1795875480
+   }
+  }
+ },
+ {
+  "name": "claim-released",
+  "path": "/api/claims/81d2e08137f33a087ec91f95e9058713/release",
+  "token": "fixture",
+  "request": {
+   "session": "ios-0a1b2c3d",
+   "force": true,
+   "reason": "the build finished"
+  },
+  "status": 200,
+  "body": {
+   "ok": true,
+   "claim": {
+    "kind": "host",
+    "state": "released",
+    "purpose": "release build",
+    "disruptive": true,
+    "outside_bytes": 12884901888,
+    "approval": "not_required",
+    "action_id": "81d25c3981a844ab26d87b81e5e0309e",
+    "created_at": 1795872600,
+    "renewed_at": 1795872600,
+    "expires_at": 1795879800,
+    "ended_at": 1795875480,
+    "ended_by": "sam/ios-0a1b2c3d",
+    "end_reason": "the build finished",
+    "version": 2,
+    "resources": [
+     "host:host2"
+    ],
+    "need": {
+     "memory_mib": 32768,
+     "cpus": 8
+    },
+    "holder": {
+     "login": "sam",
+     "harness": "claude",
+     "session": "7f3a91c2-claude-session",
+     "effort": "E-BCB7774B8E"
+    },
+    "id": "81d2e08137f33a087ec91f95e9058713",
+    "capped": null,
+    "pause": null
+   }
+  }
+ },
+ {
+  "name": "claim-already-released",
+  "path": "/api/claims/81d2e08137f33a087ec91f95e9058713/release",
+  "token": "fixture",
+  "request": {
+   "session": "ios-0a1b2c3d",
+   "force": true,
+   "reason": "the build finished"
+  },
+  "status": 409,
+  "body": {
+   "error": "it is already released by sam/ios-0a1b2c3d (the build finished)"
+  }
+ },
+ {
+  "name": "signout",
+  "path": "/api/signout",
+  "token": "fixture",
+  "request": {},
+  "status": 200,
+  "body": {
+   "signed_out": true
+  }
+ },
+ {
+  "name": "cordon-admitted",
+  "path": "/api/intents",
+  "token": "fixture",
+  "request": {
+   "holder": {
+    "harness": "human",
+    "session": "ios-0a1b2c3d"
+   },
+   "ttl": 14400,
+   "wait": 43200,
+   "disruptive": true,
+   "request_id": "66666666666666666666666666666666",
+   "summary": "Cordon: disk swap",
+   "resources": [
+    "host:host3"
+   ]
+  },
+  "status": 200,
+  "body": {
+   "granted": true,
+   "claim": {
+    "kind": "intent",
+    "state": "active",
+    "purpose": "Cordon: disk swap",
+    "disruptive": true,
+    "outside_bytes": 0,
+    "approval": "not_required",
+    "action_id": "c8ce4055b0686f39e5f25b6a091c547b",
+    "created_at": 1795875480,
+    "renewed_at": 1795875480,
+    "expires_at": 1795889880,
+    "ended_at": null,
+    "ended_by": null,
+    "end_reason": null,
+    "version": 1,
+    "resources": [
+     "host:host3"
+    ],
+    "need": {
+     "memory_mib": 0,
+     "cpus": 0
+    },
+    "holder": {
+     "login": "sam",
+     "harness": "human",
+     "session": "ios-0a1b2c3d",
+     "effort": null
+    },
+    "id": "d63222069f6781f97e9a20a266e68adc",
+    "capped": null,
+    "pause": null
+   }
+  }
+ },
+ {
+  "name": "cordon-queued",
+  "path": "/api/intents",
+  "token": "fixture",
+  "request": {
+   "holder": {
+    "harness": "human",
+    "session": "ios-0a1b2c3d"
+   },
+   "ttl": 14400,
+   "wait": 43200,
+   "disruptive": true,
+   "request_id": "77777777777777777777777777777777",
+   "summary": "Cordon: kernel update",
+   "resources": [
+    "host:host2"
+   ]
+  },
+  "status": 202,
+  "body": {
+   "granted": false,
+   "pending": true,
+   "request": {
+    "id": "a4e1a33c997e03539f29b853c58c2095",
+    "seq": 3,
+    "kind": "intent",
+    "state": "pending",
+    "requester": {
+     "login": "sam",
+     "harness": "human",
+     "session": "ios-0a1b2c3d",
+     "effort": null
+    },
+    "resources": [
+     "host:host2"
+    ],
+    "summary": "Cordon: kernel update",
+    "detail": {
+     "intent": {
+      "summary": "Cordon: kernel update",
+      "resources": [
+       "host:host2"
+      ],
+      "disruptive": true,
+      "ttl": 14400
+     }
+    },
+    "conflicts": [
+     {
+      "id": "81d2e08137f33a087ec91f95e9058713",
+      "kind": "host",
+      "resources": [
+       "host:host2"
+      ],
+      "holder": {
+       "login": "sam",
+       "harness": "claude",
+       "session": "7f3a91c2-claude-session",
+       "effort": "E-BCB7774B8E"
+      },
+      "expires_at": 1795879800,
+      "text": "host 81d2e081 held by sam/claude/7f3a91c2-claude-session until 1795879800"
+     },
+     {
+      "id": "3f9c12abea602675de5e3a9f64cec5fe",
+      "kind": "intent",
+      "resources": [
+       "host:host2"
+      ],
+      "holder": {
+       "login": "sam",
+       "harness": "codex",
+       "session": "41b0e7d2-codex-thread",
+       "effort": "E-4E7F29B898"
+      },
+      "expires_at": 1795918260,
+      "text": "intent 3f9c12ab held by sam/codex/41b0e7d2-codex-thread until 1795918260"
+     }
+    ],
+    "outcome": {},
+    "reason": null,
+    "decided_by": null,
+    "action_id": "20ed6099c4d25a1d69fa3fee435a6b7b",
+    "created_at": 1795875480,
+    "expires_at": 1795918680,
+    "decided_at": null
+   },
+   "reason": "it overlaps active holds",
+   "holders": [
+    "host 81d2e081 held by sam/claude/7f3a91c2-claude-session until 1795879800",
+    "intent 3f9c12ab held by sam/codex/41b0e7d2-codex-thread until 1795918260"
+   ]
+  }
+ },
+ {
+  "name": "cordon-withdrawn",
+  "path": "/api/requests/a4e1a33c997e03539f29b853c58c2095/withdraw",
+  "token": "fixture",
+  "request": {
+   "session": "ios-0a1b2c3d"
+  },
+  "status": 200,
+  "body": {
+   "ok": true,
+   "request": {
+    "id": "a4e1a33c997e03539f29b853c58c2095",
+    "seq": 3,
+    "kind": "intent",
+    "state": "withdrawn",
+    "requester": {
+     "login": "sam",
+     "harness": "human",
+     "session": "ios-0a1b2c3d",
+     "effort": null
+    },
+    "resources": [
+     "host:host2"
+    ],
+    "summary": "Cordon: kernel update",
+    "detail": {
+     "intent": {
+      "summary": "Cordon: kernel update",
+      "resources": [
+       "host:host2"
+      ],
+      "disruptive": true,
+      "ttl": 14400
+     }
+    },
+    "conflicts": [
+     {
+      "id": "81d2e08137f33a087ec91f95e9058713",
+      "kind": "host",
+      "resources": [
+       "host:host2"
+      ],
+      "holder": {
+       "login": "sam",
+       "harness": "claude",
+       "session": "7f3a91c2-claude-session",
+       "effort": "E-BCB7774B8E"
+      },
+      "expires_at": 1795879800,
+      "text": "host 81d2e081 held by sam/claude/7f3a91c2-claude-session until 1795879800"
+     },
+     {
+      "id": "3f9c12abea602675de5e3a9f64cec5fe",
+      "kind": "intent",
+      "resources": [
+       "host:host2"
+      ],
+      "holder": {
+       "login": "sam",
+       "harness": "codex",
+       "session": "41b0e7d2-codex-thread",
+       "effort": "E-4E7F29B898"
+      },
+      "expires_at": 1795918260,
+      "text": "intent 3f9c12ab held by sam/codex/41b0e7d2-codex-thread until 1795918260"
+     }
+    ],
+    "outcome": {},
+    "reason": "withdrawn by its requester",
+    "decided_by": {
+     "login": "sam",
+     "harness": "human",
+     "session": "ios-0a1b2c3d",
+     "as": "requester"
+    },
+    "action_id": "20ed6099c4d25a1d69fa3fee435a6b7b",
+    "created_at": 1795875480,
+    "expires_at": 1795918680,
+    "decided_at": 1795875480
+   }
+  }
+ },
+ {
+  "name": "claim-granted",
+  "path": "/api/claims",
+  "token": "fixture",
+  "request": {
+   "request_id": "88888888888888888888888888888888",
+   "holder": {
+    "harness": "human",
+    "session": "ios-0a1b2c3d"
+   },
+   "ttl": 3600,
+   "purpose": "bisect a flaky test",
+   "need": {
+    "memory_mib": 4096,
+    "cpus": 2
+   },
+   "host": "host1"
+  },
+  "status": 200,
+  "body": {
+   "granted": true,
+   "claim": {
+    "kind": "host",
+    "state": "active",
+    "purpose": "bisect a flaky test",
+    "disruptive": true,
+    "outside_bytes": 44023414784,
+    "approval": "not_required",
+    "action_id": "d43cdf6cf2606176fdb7966be5c6b860",
+    "created_at": 1795875480,
+    "renewed_at": 1795875480,
+    "expires_at": 1795879080,
+    "ended_at": null,
+    "ended_by": null,
+    "end_reason": null,
+    "version": 1,
+    "resources": [
+     "host:host1"
+    ],
+    "need": {
+     "memory_mib": 4096,
+     "cpus": 2
+    },
+    "holder": {
+     "login": "sam",
+     "harness": "human",
+     "session": "ios-0a1b2c3d",
+     "effort": null
+    },
+    "id": "10bcfd88d973e377dd6bf2bf07baca0c",
+    "capped": null,
+    "pause": null
+   },
+   "host": "host1",
+   "left_memory_mib": 7987
+  }
+ },
+ {
+  "name": "claim-repeated",
+  "path": "/api/claims",
+  "token": "fixture",
+  "request": {
+   "request_id": "88888888888888888888888888888888",
+   "holder": {
+    "harness": "human",
+    "session": "ios-0a1b2c3d"
+   },
+   "ttl": 3600,
+   "purpose": "bisect a flaky test",
+   "need": {
+    "memory_mib": 4096,
+    "cpus": 2
+   },
+   "host": "host1"
+  },
+  "status": 200,
+  "body": {
+   "granted": true,
+   "claim": {
+    "kind": "host",
+    "state": "active",
+    "purpose": "bisect a flaky test",
+    "disruptive": true,
+    "outside_bytes": 44023414784,
+    "approval": "not_required",
+    "action_id": "d43cdf6cf2606176fdb7966be5c6b860",
+    "created_at": 1795875480,
+    "renewed_at": 1795875480,
+    "expires_at": 1795879080,
+    "ended_at": null,
+    "ended_by": null,
+    "end_reason": null,
+    "version": 1,
+    "resources": [
+     "host:host1"
+    ],
+    "need": {
+     "memory_mib": 4096,
+     "cpus": 2
+    },
+    "holder": {
+     "login": "sam",
+     "harness": "human",
+     "session": "ios-0a1b2c3d",
+     "effort": null
+    },
+    "id": "10bcfd88d973e377dd6bf2bf07baca0c",
+    "capped": null,
+    "pause": null
+   },
+   "replayed": true
+  }
+ },
+ {
+  "name": "claim-refused",
+  "path": "/api/claims",
+  "token": "fixture",
+  "request": {
+   "request_id": "99999999999999999999999999999999",
+   "holder": {
+    "harness": "human",
+    "session": "ios-0a1b2c3d"
+   },
+   "ttl": 3600,
+   "purpose": "bisect a flaky test",
+   "need": {
+    "memory_mib": 4096,
+    "cpus": 2
+   },
+   "host": "host3"
+  },
+  "status": 409,
+  "body": {
+   "granted": false,
+   "host": "host3",
+   "reason": "a disruptive change intent holds it",
+   "holders": [
+    "intent d6322206 held by sam/human/ios-0a1b2c3d until 1795889880"
+   ]
+  }
+ },
+ {
+  "name": "claim-refused-anywhere",
+  "path": "/api/claims",
+  "token": "fixture",
+  "request": {
+   "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "holder": {
+    "harness": "human",
+    "session": "ios-0a1b2c3d"
+   },
+   "ttl": 3600,
+   "purpose": "a full link",
+   "need": {
+    "memory_mib": 524288,
+    "cpus": 2
+   }
+  },
+  "status": 409,
+  "body": {
+   "granted": false,
+   "reason": "no host can carry it",
+   "holders": [],
+   "hosts": [
+    {
+     "host": "host1",
+     "reason": "7.8G memory and 14 CPUs left after its promises; short of memory",
+     "holders": [
+      "g-01 (runner, 4.0G)",
+      "g-02 (runner, 4.0G)",
+      "host 10bcfd88 held by sam/human/ios-0a1b2c3d until 1795879080"
+     ]
+    },
+    {
+     "host": "host2",
+     "reason": "6.8G memory and 8 CPUs left after its promises; short of memory; draining runner 61 would free 4.0G",
+     "holders": [
+      "runner 60 (runner, 4.0G)",
+      "runner 61 (runner, 4.0G)",
+      "g-03 (runner, 2.0G)",
+      "host 81d2e081 held by sam/claude/7f3a91c2-claude-session until 1795879800"
+     ]
+    },
+    {
+     "host": "host3",
+     "reason": "a disruptive change intent holds it",
+     "holders": [
+      "intent d6322206 held by sam/human/ios-0a1b2c3d until 1795889880"
+     ]
+    },
+    {
+     "host": "rack1",
+     "reason": "76.6G memory and 32 CPUs left after its promises; short of memory; draining store-01 would free 4.0G",
+     "holders": [
+      "store-01 (runner, 4.0G)"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "cancel-run-accepted",
+  "path": "/api/control",
+  "token": "fixture",
+  "request": {
+   "action": "cancel_run",
+   "target": "8855",
+   "repo": "acme/api",
+   "reason": "superseded",
+   "request_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "status": 200,
+  "body": {
+   "ok": true,
+   "result": "cancelled",
+   "action_id": "139c93207f7dcaefeda54f6e28b0f89f",
+   "transport": "forge_request"
+  }
+ },
+ {
+  "name": "cancel-run-uncertain",
+  "path": "/api/control",
+  "token": "fixture",
+  "request": {
+   "action": "cancel_run",
+   "target": "8851",
+   "repo": "acme/api",
+   "reason": "superseded",
+   "request_id": "cccccccccccccccccccccccccccccccc"
+  },
+  "status": 409,
+  "body": {
+   "ok": false,
+   "error": "forge request outcome is uncertain; not replayed",
+   "action_id": "100db1f687e9d220cfd5f872fb95c97f",
+   "transport": "forge_request",
+   "uncertain": true
+  }
+ },
+ {
+  "name": "cancel-run-uncertain-repeated",
+  "path": "/api/control",
+  "token": "fixture",
+  "request": {
+   "action": "cancel_run",
+   "target": "8851",
+   "repo": "acme/api",
+   "reason": "superseded",
+   "request_id": "cccccccccccccccccccccccccccccccc"
+  },
+  "status": 200,
+  "body": {
+   "ok": true,
+   "result": "already recorded: delivery_unknown; not replayed",
+   "action_id": "100db1f687e9d220cfd5f872fb95c97f",
+   "transport": "forge_request",
+   "replayed": true,
+   "state": "delivery_unknown"
+  }
+ },
+ {
+  "name": "role-handed-over",
+  "path": "/api/controller/handover",
+  "token": "fixture",
+  "request": {
+   "session": "ios-0a1b2c3d",
+   "harness": "human",
+   "to": {
+    "harness": "codex",
+    "session": "41b0e7d2-codex-thread"
+   },
+   "reason": "claude is winding down"
+  },
+  "status": 200,
+  "body": {
+   "ok": true,
+   "role": {
+    "state": "held",
+    "holder": {
+     "login": "sam",
+     "harness": "codex",
+     "session": "41b0e7d2-codex-thread",
+     "effort": null
+    },
+    "taken_at": 1795875480,
+    "heartbeat_at": 1795875480,
+    "heartbeat_due_at": 1795875780,
+    "lapses_at": 1795876380,
+    "held_for": 0,
+    "timeout": 900,
+    "epoch": 2
+   }
+  }
+ },
+ {
+  "name": "role-handover-repeated",
+  "path": "/api/controller/handover",
+  "token": "fixture",
+  "request": {
+   "session": "ios-0a1b2c3d",
+   "harness": "human",
+   "to": {
+    "harness": "codex",
+    "session": "41b0e7d2-codex-thread"
+   },
+   "reason": "claude is winding down"
+  },
+  "status": 409,
+  "body": {
+   "error": "that session already holds the role"
+  }
+ },
+ {
+  "name": "role-revoked",
+  "path": "/api/controller/revoke",
+  "token": "fixture",
+  "request": {
+   "session": "ios-0a1b2c3d",
+   "harness": "human",
+   "reason": "nobody is at that session"
+  },
+  "status": 200,
+  "body": {
+   "ok": true,
+   "role": {
+    "state": "vacant",
+    "holder": null,
+    "timeout": 900,
+    "epoch": 2
+   },
+   "revoked": {
+    "login": "sam",
+    "harness": "codex",
+    "session": "41b0e7d2-codex-thread",
+    "effort": null
+   }
+  }
+ },
+ {
+  "name": "role-already-vacant",
+  "path": "/api/controller/revoke",
+  "token": "fixture",
+  "request": {
+   "session": "ios-0a1b2c3d",
+   "harness": "human",
+   "reason": "nobody is at that session"
+  },
+  "status": 409,
+  "body": {
+   "error": "the controller role is already vacant"
+  }
+ },
+ {
+  "name": "release-read-only",
+  "path": "/api/releases/request",
+  "token": "fixture-ro",
+  "request": {
+   "app": "cinema",
+   "platforms": [
+    "ios",
+    "tvos",
+    "android"
+   ],
+   "rebuild": false,
+   "reason": "",
+   "session": "ios-0a1b2c3d",
+   "wait": false
+  },
+  "status": 403,
+  "body": {
+   "error": "sam may not release Cinema"
+  }
+ },
+ {
+  "name": "release-unchanged",
+  "path": "/api/releases/request",
+  "token": "fixture",
+  "request": {
+   "app": "fleet",
+   "platforms": [
+    "ios"
+   ],
+   "rebuild": false,
+   "reason": "",
+   "session": "ios-0a1b2c3d",
+   "wait": false
+  },
+  "status": 409,
+  "body": {
+   "code": "unchanged",
+   "platforms": [
+    "ios"
+   ],
+   "error": "ios has not changed since its last build"
+  }
+ },
+ {
+  "name": "release-requested",
+  "path": "/api/releases/request",
+  "token": "fixture",
+  "request": {
+   "app": "cinema",
+   "platforms": [
+    "ios",
+    "tvos",
+    "android"
+   ],
+   "rebuild": false,
+   "reason": "",
+   "session": "ios-0a1b2c3d",
+   "wait": false
+  },
+  "status": 200,
+  "body": {
+   "id": 1,
+   "app": "cinema",
+   "platforms": [
+    "ios",
+    "tvos",
+    "android"
+   ],
+   "rebuild": false,
+   "reason": "",
+   "actor": "sam",
+   "session": "ios-0a1b2c3d",
+   "head": "0000000000000000000000000000000000000856",
+   "requested_at": 1795875480,
+   "state": "queued",
+   "state_at": 1795875480,
+   "run_id": 9100,
+   "started_at": null,
+   "finished_at": null,
+   "detail": ""
+  }
+ },
+ {
+  "name": "release-already-requested",
+  "path": "/api/releases/request",
+  "token": "fixture",
+  "request": {
+   "app": "cinema",
+   "platforms": [
+    "ios",
+    "tvos",
+    "android"
+   ],
+   "rebuild": false,
+   "reason": "",
+   "session": "ios-0a1b2c3d",
+   "wait": false
+  },
+  "status": 409,
+  "body": {
+   "code": "already_requested",
+   "request": 1,
+   "error": "a Cinema build is already requested"
+  }
+ },
+ {
+  "name": "release-cancelled",
+  "path": "/api/releases/cancel",
+  "token": "fixture",
+  "request": {
+   "id": 1
+  },
+  "status": 200,
+  "body": {
+   "id": 1,
+   "app": "cinema",
+   "platforms": [
+    "ios",
+    "tvos",
+    "android"
+   ],
+   "rebuild": false,
+   "reason": "",
+   "actor": "sam",
+   "session": "ios-0a1b2c3d",
+   "head": "0000000000000000000000000000000000000856",
+   "requested_at": 1795875480,
+   "state": "cancelled",
+   "state_at": 1795875480,
+   "run_id": 9100,
+   "started_at": null,
+   "finished_at": null,
+   "detail": "cancelled by sam"
+  }
+ },
+ {
+  "name": "release-paused",
+  "path": "/api/releases/pause",
+  "token": "fixture",
+  "request": {
+   "app": "cinema",
+   "kind": "external",
+   "paused": true,
+   "reason": "bad build"
+  },
+  "status": 200,
+  "body": {
+   "automatic": {
+    "state": "on"
+   },
+   "external": {
+    "state": "pausing",
+    "actor": "sam",
+    "reason": "bad build",
+    "at": 1795875480
+   }
+  }
+ },
+ {
+  "name": "release-signing-silent",
+  "path": "/api/releases/request",
+  "token": "fixture",
+  "request": {
+   "app": "cinema",
+   "platforms": [
+    "ios",
+    "tvos",
+    "android"
+   ],
+   "rebuild": false,
+   "reason": "",
+   "session": "ios-0a1b2c3d",
+   "wait": false
+  },
+  "status": 409,
+  "body": {
+   "code": "signing_silent",
+   "seen_at": 1795875476,
+   "error": "the signing Mac is not reporting"
+  }
+ }
+]

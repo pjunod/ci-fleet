@@ -1,0 +1,28 @@
+/* Job execution and pull request evidence. */
+
+.gate-pass { color: var(--green); }
+.gate-fail { color: var(--coral-t); }
+.gate-pending { color: var(--amber); }
+
+.pr-effort {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .28rem .4rem;
+  margin-inline-start: .35rem;
+  font-size: .85rem;
+}
+.effort-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .18rem .42rem;
+  border: 1px solid currentColor;
+  border-radius: .35rem;
+  background: transparent;
+  font-size: inherit;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.effort-action:hover { text-decoration: underline; }
+.effort-action:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

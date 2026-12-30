@@ -1,0 +1,369 @@
+{
+ "schema_version": 1,
+ "now": 1795875480,
+ "snapshot_age": 4,
+ "hosts": [
+  {
+   "host": "host1",
+   "alias": "host1",
+   "waiting_jobs": [
+    {
+     "job_id": 87,
+     "name": "android-assemble",
+     "repo": "acme/api",
+     "pool": "general · incus",
+     "waited": 126
+    }
+   ],
+   "mem_total": 68719476736,
+   "cpus": 16,
+   "mem_used": {
+    "ci": 46170898432,
+    "plurx": 0,
+    "other": 2147483648
+   },
+   "mem_claimed": 0,
+   "left_memory": 12670153524,
+   "left_cpus": 16,
+   "blocked": null,
+   "reserved": null,
+   "busy_runners": [
+    "g-01",
+    "g-02"
+   ],
+   "paused_runners": [],
+   "claims": [],
+   "over_claim": false
+  },
+  {
+   "host": "host2",
+   "alias": "host2",
+   "waiting_jobs": [
+    {
+     "job_id": 83,
+     "name": "heavy-test",
+     "repo": "acme/api",
+     "pool": "ci-nonvoter-heavy-amd64",
+     "waited": 666
+    },
+    {
+     "job_id": 86,
+     "name": "release-compile",
+     "repo": "acme/api",
+     "pool": "ci-nonvoter-heavy-amd64",
+     "waited": 246
+    }
+   ],
+   "mem_total": 68719476736,
+   "cpus": 16,
+   "mem_used": {
+    "ci": 12884901888,
+    "plurx": 0,
+    "other": 6442450944
+   },
+   "mem_claimed": 34359738368,
+   "left_memory": 7301444404,
+   "left_cpus": 8,
+   "blocked": null,
+   "reserved": null,
+   "busy_runners": [
+    "runner 60"
+   ],
+   "paused_runners": [
+    "g-03"
+   ],
+   "claims": [
+    "81d2e08137f33a087ec91f95e9058713"
+   ],
+   "over_claim": false
+  },
+  {
+   "host": "host3",
+   "alias": "host3",
+   "waiting_jobs": [
+    {
+     "job_id": 83,
+     "name": "heavy-test",
+     "repo": "acme/api",
+     "pool": "ci-nonvoter-heavy-amd64",
+     "waited": 666
+    },
+    {
+     "job_id": 86,
+     "name": "release-compile",
+     "repo": "acme/api",
+     "pool": "ci-nonvoter-heavy-amd64",
+     "waited": 246
+    }
+   ],
+   "mem_total": 34359738368,
+   "cpus": 8,
+   "mem_used": {
+    "ci": 16106127360,
+    "plurx": 0,
+    "other": 2147483648
+   },
+   "mem_claimed": 0,
+   "left_memory": 11811160064,
+   "left_cpus": 8,
+   "blocked": null,
+   "reserved": null,
+   "busy_runners": [
+    "runner 74"
+   ],
+   "paused_runners": [],
+   "claims": [],
+   "over_claim": false
+  },
+  {
+   "host": "rack1",
+   "alias": "rack1",
+   "waiting_jobs": [],
+   "mem_total": 137438953472,
+   "cpus": 32,
+   "mem_used": {
+    "ci": 44023414784,
+    "plurx": 0,
+    "other": 2147483648
+   },
+   "mem_claimed": 0,
+   "left_memory": 82248623719,
+   "left_cpus": 32,
+   "blocked": null,
+   "reserved": null,
+   "busy_runners": [],
+   "paused_runners": [],
+   "claims": [],
+   "over_claim": false
+  },
+  {
+   "host": "ws1",
+   "alias": "ws1",
+   "waiting_jobs": [],
+   "mem_total": null,
+   "cpus": null,
+   "mem_used": null,
+   "mem_claimed": null,
+   "left_memory": null,
+   "left_cpus": null,
+   "blocked": "no fresh agent report",
+   "reserved": null,
+   "busy_runners": [],
+   "paused_runners": [],
+   "claims": [],
+   "over_claim": false
+  }
+ ],
+ "pools": [
+  {
+   "name": "ci-nonvoter-store",
+   "effective": 0,
+   "registered": 1,
+   "waiting": 3,
+   "out": [
+    {
+     "runner": "store-01",
+     "where": "rack1",
+     "state": "offline",
+     "known": "the watchdog deferred its start: insufficient host memory",
+     "held": false
+    }
+   ]
+  },
+  {
+   "name": "high-cpu",
+   "effective": 0,
+   "registered": 1,
+   "waiting": 0,
+   "out": [
+    {
+     "runner": "gha-ws1-highcpu",
+     "where": "ws1",
+     "state": "offline",
+     "held": false
+    }
+   ]
+  },
+  {
+   "name": "ci-nonvoter-heavy-amd64",
+   "effective": 2,
+   "registered": 3,
+   "waiting": 2,
+   "out": [
+    {
+     "runner": "runner 60",
+     "where": "host2",
+     "state": "paused",
+     "by": "sam"
+    }
+   ]
+  },
+  {
+   "name": "general · incus",
+   "effective": 2,
+   "registered": 3,
+   "waiting": 1,
+   "out": [
+    {
+     "runner": "g-03",
+     "where": "host2",
+     "state": "paused",
+     "by": "sam"
+    }
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "kind": "host",
+   "state": "active",
+   "purpose": "release build",
+   "disruptive": true,
+   "outside_bytes": 12884901888,
+   "approval": "not_required",
+   "action_id": "81d25c3981a844ab26d87b81e5e0309e",
+   "created_at": 1795872600,
+   "renewed_at": 1795872600,
+   "expires_at": 1795879800,
+   "ended_at": null,
+   "ended_by": null,
+   "end_reason": null,
+   "version": 1,
+   "resources": [
+    "host:host2"
+   ],
+   "need": {
+    "memory_mib": 32768,
+    "cpus": 8
+   },
+   "holder": {
+    "login": "sam",
+    "harness": "claude",
+    "session": "7f3a91c2-claude-session",
+    "effort": "E-BCB7774B8E"
+   },
+   "id": "81d2e08137f33a087ec91f95e9058713",
+   "capped": null,
+   "pause": null
+  }
+ ],
+ "intents": [],
+ "controller": {
+  "role": {
+   "state": "held",
+   "holder": {
+    "login": "sam",
+    "harness": "claude",
+    "session": "7f3a91c2-claude-session",
+    "effort": "E-BCB7774B8E"
+   },
+   "taken_at": 1795867680,
+   "heartbeat_at": 1795875240,
+   "heartbeat_due_at": 1795875540,
+   "lapses_at": 1795876140,
+   "held_for": 7800,
+   "timeout": 900,
+   "epoch": 1
+  },
+  "inbox": {
+   "pending": 1,
+   "queued": 1,
+   "latest_seq": 2
+  },
+  "limits": {
+   "holds": 64,
+   "requests": 32
+  }
+ },
+ "waiting": [
+  {
+   "job": "store-integration",
+   "repo": "acme/api",
+   "class": "offline_only",
+   "reason": "all 1 eligible runners are offline or paused",
+   "waited": 846,
+   "runs_on": [
+    "ci-nonvoter-store"
+   ]
+  },
+  {
+   "job": "heavy-test",
+   "repo": "acme/api",
+   "class": "busy",
+   "reason": "all 2 usable eligible runners are busy",
+   "waited": 666,
+   "runs_on": [
+    "ci-nonvoter-heavy-amd64"
+   ]
+  },
+  {
+   "job": "store-migrate",
+   "repo": "acme/api",
+   "class": "offline_only",
+   "reason": "all 1 eligible runners are offline or paused",
+   "waited": 556,
+   "runs_on": [
+    "ci-nonvoter-store"
+   ]
+  },
+  {
+   "job": "store-integration",
+   "repo": "acme/website",
+   "class": "offline_only",
+   "reason": "all 1 eligible runners are offline or paused",
+   "waited": 376,
+   "runs_on": [
+    "ci-nonvoter-store"
+   ]
+  },
+  {
+   "job": "release-compile",
+   "repo": "acme/api",
+   "class": "busy",
+   "reason": "all 2 usable eligible runners are busy",
+   "waited": 246,
+   "runs_on": [
+    "ci-nonvoter-heavy-amd64"
+   ]
+  },
+  {
+   "job": "android-assemble",
+   "repo": "acme/api",
+   "class": "busy",
+   "reason": "all 2 usable eligible runners are busy",
+   "waited": 126,
+   "runs_on": [
+    "self-hosted",
+    "general",
+    "incus"
+   ]
+  }
+ ],
+ "waiting_total": 6,
+ "firecracker": {
+  "configured": false,
+  "decision": null,
+  "charges_claims": false,
+  "unacknowledged_claims": [],
+  "workers_charged_by_claims": [],
+  "no_capacity_with_claims": false,
+  "cordoned": [],
+  "unwatched": [],
+  "cordons_withheld": 0
+ },
+ "overflow": {
+  "state": "ok",
+  "reason": "",
+  "paused": false,
+  "pools": [
+   {
+    "name": "heavy",
+    "live_vms": 2,
+    "max_vms": 4,
+    "waiting": 0,
+    "old": 0,
+    "held": "covered"
+   }
+  ]
+ }
+}

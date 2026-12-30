@@ -1,0 +1,460 @@
+{
+ "bundle_id": "tv.plurx.cifleet",
+ "now": 1795875495,
+ "notifier_work": {
+  "schema": 1,
+  "devices": [
+   {
+    "device_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "login": "sam",
+    "platform": "ios",
+    "environment": "development",
+    "push_token": "abababababababababababababababababababababababababababababababab",
+    "registered_at": 1795875480
+   },
+   {
+    "device_id": "android-5f6a7b8c9d0e",
+    "login": "sam",
+    "platform": "android",
+    "environment": "production",
+    "push_token": "fcm-registration-token-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "registered_at": 1795875480
+   }
+  ],
+  "watches": [
+   {
+    "device_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "action_id": "52c9b77861240d6e3be66fc8ce4055b0",
+    "activity_token": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "created_at": 1795875480,
+    "action": {
+     "phase": "in_flight",
+     "title": "Drain runner 60 · host2",
+     "body": "",
+     "activity": {
+      "title": "Drain runner 60 · host2",
+      "state": "Requested · not confirmed stopped",
+      "phase": "in_flight",
+      "requested_at": 1795875320,
+      "job_name": "heavy-test",
+      "job_started": 1795874820,
+      "job_p50": 1020
+     }
+    }
+   },
+   {
+    "device_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "action_id": "f1b32535c4434232c02f6ab7d1eafe19",
+    "activity_token": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+    "created_at": 1795875480,
+    "action": {
+     "phase": "confirmed",
+     "title": "Drain runner 61 · host2",
+     "body": "Confirmed stopped, 15 s after it was requested.",
+     "activity": {
+      "title": "Drain runner 61 · host2",
+      "state": "Confirmed stopped",
+      "phase": "confirmed",
+      "requested_at": 1795875480,
+      "job_name": null,
+      "job_started": null,
+      "job_p50": null
+     }
+    }
+   },
+   {
+    "device_id": "android-5f6a7b8c9d0e",
+    "action_id": "52c9b77861240d6e3be66fc8ce4055b0",
+    "activity_token": null,
+    "created_at": 1795875480,
+    "action": {
+     "phase": "in_flight",
+     "title": "Drain runner 60 · host2",
+     "body": "",
+     "activity": {
+      "title": "Drain runner 60 · host2",
+      "state": "Requested · not confirmed stopped",
+      "phase": "in_flight",
+      "requested_at": 1795875320,
+      "job_name": "heavy-test",
+      "job_started": 1795874820,
+      "job_p50": 1020
+     }
+    }
+   },
+   {
+    "device_id": "android-5f6a7b8c9d0e",
+    "action_id": "f1b32535c4434232c02f6ab7d1eafe19",
+    "activity_token": null,
+    "created_at": 1795875480,
+    "action": {
+     "phase": "confirmed",
+     "title": "Drain runner 61 · host2",
+     "body": "Confirmed stopped, 15 s after it was requested.",
+     "activity": {
+      "title": "Drain runner 61 · host2",
+      "state": "Confirmed stopped",
+      "phase": "confirmed",
+      "requested_at": 1795875480,
+      "job_name": null,
+      "job_started": null,
+      "job_p50": null
+     }
+    }
+   }
+  ]
+ },
+ "messages": [
+  {
+   "name": "pool_offline",
+   "subject": "item:e52f0f9e8e8afc849b31f6ab6745e527",
+   "phase": "open",
+   "channel": "alert",
+   "apns": {
+    "host": "api.sandbox.push.apple.com",
+    "path": "/3/device/abababababababababababababababababababababababababababababababab",
+    "headers": {
+     "apns-push-type": "alert",
+     "apns-topic": "tv.plurx.cifleet",
+     "apns-priority": "10",
+     "apns-collapse-id": "e52f0f9e8e8afc849b31f6ab6745e527",
+     "apns-expiration": "1795879095"
+    },
+    "payload": {
+     "aps": {
+      "alert": {
+       "title": "Offline pool: ci-nonvoter-store",
+       "body": "3 jobs waiting 14 min. store-01 on rack1 is stopped. A guarded start plan is ready."
+      },
+      "interruption-level": "time-sensitive",
+      "category": "cifleet.incident_waiting",
+      "thread-id": "pool_offline",
+      "sound": "default"
+     },
+     "cifleet": {
+      "id": "e52f0f9e8e8afc849b31f6ab6745e527",
+      "kind": "pool_offline",
+      "target": {
+       "route": "incident",
+       "id": "e52f0f9e8e8afc849b31f6ab6745e527"
+      },
+      "why": {
+       "route": "job",
+       "id": "81"
+      }
+     }
+    }
+   },
+   "fcm": {
+    "message": {
+     "token": "fcm-registration-token-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "data": {
+      "type": "alert",
+      "id": "e52f0f9e8e8afc849b31f6ab6745e527",
+      "kind": "pool_offline",
+      "title": "Offline pool: ci-nonvoter-store",
+      "body": "3 jobs waiting 14 min. store-01 on rack1 is stopped. A guarded start plan is ready.",
+      "category": "incident_waiting",
+      "interruption": "time_sensitive",
+      "route": "incident",
+      "route_id": "e52f0f9e8e8afc849b31f6ab6745e527",
+      "why_route": "job",
+      "why_id": "81"
+     },
+     "android": {
+      "priority": "HIGH",
+      "collapse_key": "e52f0f9e8e8afc849b31f6ab6745e527",
+      "ttl": "3600s"
+     }
+    }
+   }
+  },
+  {
+   "name": "request",
+   "subject": "item:3f9c12ab37ef1c359b20631f8e78e7aa",
+   "phase": "open",
+   "channel": "alert",
+   "apns": {
+    "host": "api.sandbox.push.apple.com",
+    "path": "/3/device/abababababababababababababababababababababababababababababababab",
+    "headers": {
+     "apns-push-type": "alert",
+     "apns-topic": "tv.plurx.cifleet",
+     "apns-priority": "10",
+     "apns-collapse-id": "3f9c12ab37ef1c359b20631f8e78e7aa",
+     "apns-expiration": "1795879095"
+    },
+    "payload": {
+     "aps": {
+      "alert": {
+       "title": "Request waiting: change on host:host2",
+       "body": "codex · kernel update and reboot. Conflicts with 1 claim. Decide in the app."
+      },
+      "interruption-level": "active",
+      "category": "cifleet.request",
+      "thread-id": "request",
+      "sound": "default"
+     },
+     "cifleet": {
+      "id": "3f9c12ab37ef1c359b20631f8e78e7aa",
+      "kind": "request",
+      "target": {
+       "route": "request",
+       "id": "3f9c12ab37ef1c359b20631f8e78e7aa"
+      },
+      "why": null
+     }
+    }
+   },
+   "fcm": {
+    "message": {
+     "token": "fcm-registration-token-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "data": {
+      "type": "alert",
+      "id": "3f9c12ab37ef1c359b20631f8e78e7aa",
+      "kind": "request",
+      "title": "Request waiting: change on host:host2",
+      "body": "codex · kernel update and reboot. Conflicts with 1 claim. Decide in the app.",
+      "category": "request",
+      "interruption": "normal",
+      "route": "request",
+      "route_id": "3f9c12ab37ef1c359b20631f8e78e7aa",
+      "why_route": "",
+      "why_id": ""
+     },
+     "android": {
+      "priority": "HIGH",
+      "collapse_key": "3f9c12ab37ef1c359b20631f8e78e7aa",
+      "ttl": "3600s"
+     }
+    }
+   }
+  },
+  {
+   "name": "item-cleared",
+   "subject": "item:ffffffffffffffffffffffffffffffff",
+   "phase": "cleared",
+   "channel": "alert",
+   "apns": {
+    "host": "api.sandbox.push.apple.com",
+    "path": "/3/device/abababababababababababababababababababababababababababababababab",
+    "headers": {
+     "apns-push-type": "alert",
+     "apns-topic": "tv.plurx.cifleet",
+     "apns-priority": "5",
+     "apns-collapse-id": "ffffffffffffffffffffffffffffffff",
+     "apns-expiration": "1795879095"
+    },
+    "payload": {
+     "aps": {
+      "alert": {
+       "title": "Cleared: Agent silent on ws1",
+       "body": "It no longer needs you."
+      },
+      "interruption-level": "passive",
+      "category": "cifleet.notice",
+      "thread-id": "agent_silent"
+     },
+     "cifleet": {
+      "id": "ffffffffffffffffffffffffffffffff",
+      "kind": "agent_silent",
+      "target": null,
+      "why": null
+     }
+    }
+   },
+   "fcm": {
+    "message": {
+     "token": "fcm-registration-token-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "data": {
+      "type": "alert",
+      "id": "ffffffffffffffffffffffffffffffff",
+      "kind": "agent_silent",
+      "title": "Cleared: Agent silent on ws1",
+      "body": "It no longer needs you.",
+      "category": "notice",
+      "interruption": "passive",
+      "route": "",
+      "route_id": "",
+      "why_route": "",
+      "why_id": ""
+     },
+     "android": {
+      "priority": "HIGH",
+      "collapse_key": "ffffffffffffffffffffffffffffffff",
+      "ttl": "3600s"
+     }
+    }
+   }
+  },
+  {
+   "name": "activity-update",
+   "subject": "activity:52c9b77861240d6e3be66fc8ce4055b0",
+   "phase": "update",
+   "channel": "activity",
+   "apns": {
+    "host": "api.sandbox.push.apple.com",
+    "path": "/3/device/cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "headers": {
+     "apns-push-type": "liveactivity",
+     "apns-topic": "tv.plurx.cifleet.push-type.liveactivity",
+     "apns-priority": "10",
+     "apns-expiration": "1795879095"
+    },
+    "payload": {
+     "aps": {
+      "timestamp": 1795875495,
+      "event": "update",
+      "content-state": {
+       "title": "Drain runner 60 · host2",
+       "state": "Requested · not confirmed stopped",
+       "phase": "in_flight",
+       "requested_at": 1795875320,
+       "job_name": "heavy-test",
+       "job_started": 1795874820,
+       "job_p50": 1020
+      },
+      "stale-date": 1795875840
+     }
+    }
+   },
+   "fcm": {
+    "message": {
+     "token": "fcm-registration-token-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "data": {
+      "type": "activity",
+      "event": "update",
+      "action_id": "52c9b77861240d6e3be66fc8ce4055b0",
+      "title": "Drain runner 60 · host2",
+      "state": "Requested · not confirmed stopped",
+      "phase": "in_flight",
+      "requested_at": "1795875320",
+      "job_name": "heavy-test",
+      "job_started": "1795874820",
+      "job_p50": "1020"
+     },
+     "android": {
+      "priority": "HIGH",
+      "collapse_key": "activity-52c9b77861240d6e3be66fc8ce4055b0",
+      "ttl": "3600s"
+     }
+    }
+   }
+  },
+  {
+   "name": "activity-end-drain-61",
+   "subject": "activity:f1b32535c4434232c02f6ab7d1eafe19",
+   "phase": "end",
+   "channel": "activity",
+   "apns": {
+    "host": "api.sandbox.push.apple.com",
+    "path": "/3/device/9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f",
+    "headers": {
+     "apns-push-type": "liveactivity",
+     "apns-topic": "tv.plurx.cifleet.push-type.liveactivity",
+     "apns-priority": "10",
+     "apns-expiration": "1795879095"
+    },
+    "payload": {
+     "aps": {
+      "timestamp": 1795875495,
+      "event": "end",
+      "content-state": {
+       "title": "Drain runner 61 · host2",
+       "state": "Confirmed stopped",
+       "phase": "confirmed",
+       "requested_at": 1795875480,
+       "job_name": null,
+       "job_started": null,
+       "job_p50": null
+      },
+      "dismissal-date": 1795876395
+     }
+    }
+   },
+   "fcm": {
+    "message": {
+     "token": "fcm-registration-token-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "data": {
+      "type": "activity",
+      "event": "end",
+      "action_id": "f1b32535c4434232c02f6ab7d1eafe19",
+      "title": "Drain runner 61 · host2",
+      "state": "Confirmed stopped",
+      "phase": "confirmed",
+      "requested_at": "1795875480",
+      "job_name": "",
+      "job_started": "",
+      "job_p50": ""
+     },
+     "android": {
+      "priority": "HIGH",
+      "collapse_key": "activity-f1b32535c4434232c02f6ab7d1eafe19",
+      "ttl": "3600s"
+     }
+    }
+   }
+  },
+  {
+   "name": "action-confirmed",
+   "subject": "watch:f1b32535c4434232c02f6ab7d1eafe19",
+   "phase": "done",
+   "channel": "alert",
+   "apns": {
+    "host": "api.sandbox.push.apple.com",
+    "path": "/3/device/abababababababababababababababababababababababababababababababab",
+    "headers": {
+     "apns-push-type": "alert",
+     "apns-topic": "tv.plurx.cifleet",
+     "apns-priority": "10",
+     "apns-collapse-id": "watch-f1b32535c4434232c02f6ab7d1eafe19",
+     "apns-expiration": "1795879095"
+    },
+    "payload": {
+     "aps": {
+      "alert": {
+       "title": "Drain runner 61 · host2",
+       "body": "Confirmed stopped, 15 s after it was requested."
+      },
+      "interruption-level": "active",
+      "category": "cifleet.action",
+      "thread-id": "action",
+      "sound": "default"
+     },
+     "cifleet": {
+      "id": "watch-f1b32535c4434232c02f6ab7d1eafe19",
+      "kind": "action",
+      "target": {
+       "route": "action",
+       "id": "f1b32535c4434232c02f6ab7d1eafe19"
+      },
+      "why": null
+     }
+    }
+   },
+   "fcm": {
+    "message": {
+     "token": "fcm-registration-token-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "data": {
+      "type": "alert",
+      "id": "watch-f1b32535c4434232c02f6ab7d1eafe19",
+      "kind": "action",
+      "title": "Drain runner 61 · host2",
+      "body": "Confirmed stopped, 15 s after it was requested.",
+      "category": "action",
+      "interruption": "normal",
+      "route": "action",
+      "route_id": "f1b32535c4434232c02f6ab7d1eafe19",
+      "why_route": "",
+      "why_id": ""
+     },
+     "android": {
+      "priority": "HIGH",
+      "collapse_key": "watch-f1b32535c4434232c02f6ab7d1eafe19",
+      "ttl": "3600s"
+     }
+    }
+   }
+  }
+ ]
+}

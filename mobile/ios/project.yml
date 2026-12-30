@@ -1,0 +1,157 @@
+# XcodeGen: `xcodegen generate` in this directory writes CIFleet.xcodeproj (not committed).
+# No team id lives here; signing is chosen in Xcode or by the release script's environment.
+name: CIFleet
+options:
+  bundleIdPrefix: tv.plurx
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  CIFleet:
+    type: application
+    platform: iOS
+    sources:
+      - path: CIFleet
+    dependencies:
+      - target: CIFleetKit
+      - target: CIFleetActivity
+    # Push and time-sensitive notifications (docs/mobile/PLAN.md D6). `aps-environment` is replaced
+    # with `production` by a distribution signature.
+    entitlements:
+      path: CIFleet/CIFleet.entitlements
+      properties:
+        aps-environment: development
+        com.apple.developer.usernotifications.time-sensitive: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tv.plurx.cifleet
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: CIFleet/Info.plist
+      properties:
+        CFBundleDisplayName: CI Fleet
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        # Reading the operator's token from the Keychain asks for the person: every control does.
+        NSFaceIDUsageDescription: Face ID confirms it is you before a control is sent to the fleet.
+        UILaunchScreen:
+          UIColorName: Canvas
+        # The renderings are a dark design; no light theme exists (PLAN.md U11).
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Plain HTTP to an address on the operator's own networks: the collector on its LAN or
+        # tailnet, the fixture beside a simulator. ATS cannot name ranges, so it leaves addresses
+        # and local names alone and CollectorEndpoint decides which are taken; anything else is
+        # HTTPS (docs/mobile/PLAN.md D4).
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        # iOS asks the person before an app reaches an address on the local network, which is
+        # where a collector is.
+        NSLocalNetworkUsageDescription: CI Fleet reads the collector on your network and sends it the controls you confirm.
+        # A control in flight is followed on the lock screen (CIFleetActivity); the notifier updates it.
+        NSSupportsLiveActivities: true
+        # cifleet://now/action/<id>: where the Live Activity and a notification's buttons open the app.
+        CFBundleURLTypes:
+          - CFBundleURLName: tv.plurx.cifleet
+            CFBundleURLSchemes: [cifleet]
+  # The Live Activity for a control in flight. It draws with the app's own palette and marks.
+  CIFleetActivity:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: CIFleetActivity
+      - path: CIFleet/Design/Palette.swift
+      - path: CIFleet/Design/Glyphs.swift
+      - path: CIFleet/Design/Typography.swift
+    dependencies:
+      - target: CIFleetKit
+        embed: false
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tv.plurx.cifleet.activity
+        SKIP_INSTALL: YES
+    info:
+      path: CIFleetActivity/Info.plist
+      properties:
+        CFBundleDisplayName: CI Fleet
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  CIFleetKit:
+    type: framework
+    platform: iOS
+    sources:
+      - path: CIFleetKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tv.plurx.cifleet.kit
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+  CIFleetKitTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: CIFleetKitTests
+      # The contract fixtures the collector's own test keeps current (tools/mobile-contract).
+      - path: ../contract/fixtures
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: CIFleetKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tv.plurx.cifleet.kit.tests
+        GENERATE_INFOPLIST_FILE: YES
+  # Captures screens for docs/mobile/verification (CIFleetUITests/ScreenCapture.swift); not a test of the app.
+  CIFleetUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: CIFleetUITests
+    dependencies:
+      - target: CIFleet
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tv.plurx.cifleet.capture
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: CIFleet
+schemes:
+  CIFleetCapture:
+    build:
+      targets:
+        CIFleet: all
+        CIFleetUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - CIFleetUITests
+  CIFleet:
+    build:
+      targets:
+        CIFleet: all
+        CIFleetKitTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - CIFleetKitTests

@@ -1,0 +1,15 @@
+{
+ "action_id": "52c9b76ae2e12a945b3a5a89cad3eb60",
+ "phase": "in_flight",
+ "title": "Drain runner 60 · host2",
+ "body": "",
+ "activity": {
+  "title": "Drain runner 60 · host2",
+  "state": "Requested · not confirmed stopped",
+  "phase": "in_flight",
+  "requested_at": 1795875320,
+  "job_name": "heavy-test",
+  "job_started": 1795874820,
+  "job_p50": 1020
+ }
+}

@@ -1,0 +1,54 @@
+/* Styles for page-releases.js only. Shared shell and tokens: shell.css. */
+.re-page h2 { font-size: 15px; line-height: 20px; margin: 0; }
+.re-page h2.lbl { font-size: 12px; }
+.re-page p { margin: 4px 0 0; }
+.re-page ul { list-style: none; margin: 0; padding: 0; }
+.re-page .g { font-size: 12px; line-height: 1; display: inline-block; width: 1em; text-align: center; }
+.re-page .g-blue { color: var(--blue); } .re-page .g-orange { color: var(--orange); } .re-page .g-grey { color: var(--grey); }
+.re-page .page-line span + span, .re-page .page-line b + span { margin-left: 10px; }
+.re-o { color: var(--orange-t); } .re-b { color: var(--blue-t); } .re-dim, .re-none { color: var(--dim); font-size: 13px; }
+.re-back { display: inline-block; margin-bottom: 6px; font-size: 13px; }
+.re-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.re-stat { padding: 14px 18px; border-left: 1px solid var(--line); font-weight: 600; font-size: 13px; color: var(--dim); }
+.re-stat:first-child { border-left: 0; }
+.re-stat strong { display: block; font-size: 30px; line-height: 38px; font-weight: 400; color: var(--ink); }
+.re-stat .re-o { color: var(--orange-t); } .re-stat .re-b { color: var(--blue-t); }
+.re-scroll { overflow-x: auto; }
+.re-table { width: 100%; min-width: 680px; border-collapse: collapse; table-layout: fixed; }
+.re-table th { text-align: left; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim2); font-weight: 600; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+.re-table td { overflow-wrap: anywhere; vertical-align: top; padding: 18px 12px 18px 0; border-bottom: 1px solid var(--line); line-height: 22px; }
+.re-table .btn { margin-top: 6px; }
+.re-app { font-size: 16px; font-weight: 600; }
+.re-ver { font-size: 13px; color: var(--dim); }
+.re-split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 36px; }
+.re-sec { margin-bottom: 30px; }
+.re-sechead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.re-sec > p { margin-top: 14px; }
+.re-list > li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.re-change { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; }
+.re-change .mono { font-size: 13px; }
+.re-row { display: flex; justify-content: space-between; gap: 12px; }
+.re-row b { margin-right: 10px; }
+.re-build ul li { position: relative; padding: 6px 0 0 18px; }
+.re-build ul li::before { content: '◦'; position: absolute; left: 3px; color: var(--dim2); }
+.re-build ul .mono { font-size: 12px; margin-left: 6px; }
+.re-empty { color: var(--dim); padding: 14px 0; border-bottom: 1px solid var(--line); }
+.re-facts { display: grid; grid-template-columns: 116px minmax(0, 1fr); margin: 0; }
+.re-facts dt, .re-facts dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.re-facts dt { color: var(--dim); font-size: 13px; }
+.re-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.re-btns .re-link { display: inline-flex; align-items: center; box-sizing: border-box; }
+.re-text { background: none; border: 0; padding: 0; color: var(--blue-t); font: inherit; cursor: pointer; }
+.re-failed { border: 1px solid var(--orange); border-radius: 12px; padding: 16px 18px; margin-bottom: 26px; }
+.re-failed pre { margin: 12px 0 0; padding: 10px 12px; background: var(--raised); border-radius: 8px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--orange-t); }
+.re-page .re-error { margin-bottom: 26px; overflow-wrap: anywhere; }
+.re-live { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 26px; }
+.re-bar { height: 6px; margin: 8px 0 4px; background: var(--raised); border-radius: 3px; overflow: hidden; }
+.re-bar i { display: block; height: 100%; background: var(--blue); border-radius: 3px; }
+.re-bar i.over { background: var(--orange); }
+.re-links { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; }
+.re-jobs > li { padding-top: 14px; }
+.re-steps { list-style: none; margin: 8px 0 0; padding: 0 0 0 18px; font-size: 13px; }
+.re-steps li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+@media (max-width: 1000px) { .re-split { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { .re-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .re-stat:nth-child(odd) { border-left: 0; } }

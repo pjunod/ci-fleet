@@ -1,0 +1,171 @@
+/* Styles for page-capacity.js only. Shared shell and tokens: shell.css.
+ * Renderings: docs/web/renderings/png/CapacityPools.png, CapacityOverflow.png. Hairlines, not cards. */
+
+/* The page runs edge to edge under a hairline header, as the renderings draw it. */
+.cap { margin: -28px -32px -56px; }
+.cap section { display: block; }
+.cap > .page-head { margin: 0; padding: 28px 32px 18px; border-bottom: 1px solid var(--line); align-items: flex-end; }
+.cap .page-line { color: var(--dim); }
+.cap .mono, .cap-t td.mono { font-family: var(--mono); }
+.cap-o { color: var(--orange-t); }
+.cap-b { color: var(--blue); }
+.cap-ink { color: var(--ink); }
+.cap .dim2 { color: var(--dim); }
+.cap .dim3 { color: var(--dim2); font-weight: 400; font-size: 13px; }
+.cg-blue { color: var(--blue); } .cg-orange { color: var(--orange); } .cg-grey { color: var(--grey); }
+.cap .lbl { display: inline-block; }
+.cap-lbl { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 22px 0 8px; font-size: 12px; }
+.cap-lbl > :last-child:not(.lbl) { color: var(--dim2); }
+.cap-fine { color: var(--dim2); font-size: 12px; margin: 8px 0 0; }
+.cap-empty { color: var(--dim2); font-size: 13px; padding: 12px 0; margin: 0; border-top: 1px solid var(--line); }
+.cap-back { color: var(--blue-t); }
+.cap-link { background: none; border: 0; padding: 0; color: var(--blue-t); font: inherit; cursor: pointer; }
+.cap-link:disabled { color: var(--dim2); cursor: default; }
+.nw { white-space: nowrap; }
+.cap-page { padding: 0 32px 40px; }
+.cap-page > .cap-fine:first-child, .cap-page > .cap-off:first-child, .cap-page > .cap-status:first-child { margin-top: 16px; }
+.cap-lchip { font: 12px var(--mono); color: var(--ink); }
+.cap-page > section:first-child .cap-lbl, .cap-page > .cap-ovtop:first-child { padding-top: 22px; }
+
+/* bars: solid blue = in use, solid orange = at capacity / offline only */
+.cap-bar { display: inline-flex; background: var(--raised); border-radius: 2px; overflow: hidden; vertical-align: middle; }
+.cap-bar > span { display: block; height: 100%; }
+.cap-bar > .blue { background: var(--blue); } .cap-bar > .orange { background: var(--orange); }
+
+/* tables */
+.cap-t { border-collapse: collapse; width: 100%; font-size: 12.5px; line-height: 18px; }
+.cap-t thead th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim2); font-weight: 600; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: bottom; }
+.cap-t td, .cap-t tbody th { border-top: 1px solid var(--line); padding: 9px 8px; vertical-align: top; text-align: left; }
+.cap-t tbody th { font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 12.5px; color: var(--ink); }
+.cap-t .r { text-align: right; }
+.cap-t thead th a { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.cap-t td.mid { vertical-align: middle; }
+.cap-t tr.on { background: var(--selected); }
+.cap-scroll { overflow-x: auto; }
+
+/* Pools: table (left) and the selected pool (right, 388 px) */
+.cap-split { display: grid; grid-template-columns: minmax(0, 1fr) 388px; }
+.cap-main { border-right: 1px solid var(--line); min-width: 0; }
+.cap-filters { display: flex; gap: 8px; align-items: center; padding: 16px 12px 12px; font-size: 13px; color: var(--dim); }
+.cap-fchip { background: transparent; color: var(--dim); cursor: pointer; }
+.cap-fchip[aria-pressed="true"] { color: var(--ink); background: var(--selected); }
+.cap-sort { margin-left: auto; font-size: 12px; }
+.cap-pools td, .cap-pools th { padding-left: 4px; padding-right: 4px; }
+.cap-pools th { white-space: nowrap; }
+.cap-pools .c-pool { padding-left: 12px; }
+.cap-pools tbody tr { cursor: pointer; }
+.cap-pools tbody tr:hover { background: var(--raised); }
+.cap-pools tbody tr.on { background: var(--selected); }
+.cap-pools td.c-pool a, .cap-pools td.mono { font-size: 12px; }
+.cap-pools td.dim2 { font-size: 12px; }
+.cap-gl { margin-right: 6px; }
+.cap-foot { padding: 14px 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+.cap-main > .cap-fine { padding: 0 12px 14px; }
+.cap-side { padding: 22px 28px; min-width: 0; }
+.cap-side > .lbl { display: block; padding-bottom: 8px; }
+.cap-ptitle { font-size: 18px; font-weight: 600; line-height: 24px; word-break: break-all; }
+.cap-psent { margin-top: 6px; }
+.cap-facts { display: grid; grid-template-columns: 104px minmax(0, 1fr); font-size: 13px; line-height: 19px; margin-top: 12px; }
+.cap-facts > span { padding: 8px 0; border-top: 1px solid var(--line); }
+.cap-facts > .k { color: var(--dim2); padding-right: 8px; }
+.cap-btns { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.cap-btns a.btn { display: inline-flex; align-items: center; box-sizing: border-box; color: var(--ink); }
+.cap-btns a.btn:hover { text-decoration: none; }
+.cap-open { display: block; margin-top: 12px; font-size: 13px; }
+.cap-sidehead { display: flex; justify-content: space-between; padding: 30px 0 8px; margin-top: 6px; border-top: 1px solid var(--line); }
+.cap-sidehead a { font-size: 12px; }
+.cap-kvs { font-size: 13px; line-height: 19px; }
+.cap-kv { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.cap-kv > :first-child { color: var(--dim2); }
+.cap-kv.last { border-bottom: 1px solid var(--line); }
+.cap-kvbar { padding: 0 0 10px; }
+.cap-note { color: var(--dim); font-size: 13px; margin: 0 0 8px; }
+
+/* Pool and evidence pages */
+.cap-ehead { padding-top: 22px; }
+.cap-etitle { font-size: 22px; line-height: 28px; font-weight: 600; margin-bottom: 6px; word-break: break-word; }
+.cap-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+.cap-cols .cap-facts { margin-top: 0; }
+.cap-sub { font-size: 12px; color: var(--dim2); margin: 14px 0 4px; }
+.cap-list { margin: 0; padding-left: 18px; font-size: 13px; color: var(--dim); }
+.cap-row { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.cap-row .btn { margin-left: auto; }
+.cap-versions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+.cap-versions .chip { color: var(--dim); }
+.cap-versions .chip.on { color: var(--ink); background: var(--selected); }
+.cap-details { margin-top: 10px; font-size: 13px; }
+.cap-details summary { cursor: pointer; color: var(--dim); }
+.cap-json { margin: 8px 0 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--mono); white-space: pre-wrap; max-height: 320px; overflow: auto; }
+.cap-select { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--dim2); margin-bottom: 12px; }
+.cap-select select, .cap-form select, .cap-form input, .cap-form textarea { background: var(--raised); color: var(--ink); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 8px; font: 13px var(--sans); }
+.cap-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; padding: 10px 0; }
+.cap-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--dim2); }
+.cap-form-col { flex-direction: column; align-items: stretch; max-width: 720px; }
+.cap-form textarea.mono { font-family: var(--mono); font-size: 12px; }
+
+/* Matrix and utilisation */
+.cap-matrix th.c, .cap-matrix td { text-align: center; }
+.cap-matrix tbody th { white-space: nowrap; }
+.cap-matrix th small { display: block; font-size: 10px; letter-spacing: 0; text-transform: none; font-weight: 400; }
+.cap-mx { min-width: 44px; height: 26px; border-radius: 6px; border: 1px solid var(--line2); background: transparent; color: var(--ink); font: 12px var(--mono); cursor: pointer; }
+.cap-mx.all { border-color: var(--blue); color: var(--blue-t); }
+.cap-mx.some { border-color: var(--orange); color: var(--orange-t); }
+.cap-mx.none { border-color: var(--orange); background: rgba(231, 173, 102, .15); color: var(--orange-t); }
+.cap-mx[aria-pressed="true"] { background: var(--selected); }
+td.cap-mx-none { color: var(--dim2); }
+.cap-pop { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line2); border-radius: 12px; font-size: 13px; }
+.cap-pop .cap-link { margin-left: auto; }
+.cap-legend { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--dim2); margin-bottom: 8px; }
+.cap-legend i.cap-hc { display: inline-block; vertical-align: middle; }
+.cap-heat { border-collapse: separate; border-spacing: 2px; font-size: 11px; }
+.cap-heat th { color: var(--dim2); font-weight: 400; font-family: var(--mono); text-align: left; }
+.cap-heat tbody th { text-align: left; font-size: 12px; color: var(--ink); padding-right: 12px; white-space: nowrap; }
+.cap-heat tbody th small { display: block; color: var(--dim2); font-family: var(--sans); font-size: 11px; }
+.cap-heat td { padding: 0; }
+.cap-hc { display: block; width: 22px; height: 18px; border-radius: 3px; border: 0; padding: 0; background: var(--raised); cursor: pointer; position: relative; }
+.cap-hc.h0 { background: rgba(141, 158, 255, .12); } .cap-hc.h1 { background: rgba(141, 158, 255, .3); }
+.cap-hc.h2 { background: rgba(141, 158, 255, .5); } .cap-hc.h3 { background: rgba(141, 158, 255, .72); } .cap-hc.h4 { background: var(--blue); }
+.cap-hc.waited::after { content: ""; position: absolute; right: 3px; top: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); }
+.cap-hc.now { outline: 1px solid var(--line3); }
+.cap-hc[aria-pressed="true"] { outline: 2px solid var(--ink); }
+.cap-reading { font-size: 13px; color: var(--dim); margin: 0 0 8px; }
+
+/* Overflow */
+.cap-off { margin: 22px 0 0; padding: 12px 14px; border: 1px solid var(--line2); border-left: 3px solid var(--grey); border-radius: 8px; font-size: 13px; color: var(--dim); }
+.cap-off strong { color: var(--ink); }
+.cap-ovtop { border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; padding: 22px 0; }
+.cap-ovtop .cap-lbl { padding-top: 0; }
+.cap-ovtop .cap-facts { grid-template-columns: 120px minmax(0, 1fr); margin-top: 0; }
+.cap-scaler { font-size: 15px; font-weight: 600; }
+.cap-ovp { border-top: 1px solid var(--line); padding: 12px 0; }
+.cap-ovp:last-child { border-bottom: 1px solid var(--line); }
+.cap-ovp-main { display: flex; align-items: center; gap: 18px; font-size: 14px; }
+.cap-ovp-name { font-weight: 600; min-width: 60px; }
+.cap-ovp-why { margin-left: auto; font-size: 13px; text-align: right; }
+.cap-ovp-sub { margin-top: 6px; font-size: 12px; color: var(--dim2); }
+.cap-vmseg { display: inline-flex; margin-bottom: 10px; }
+.cap-vmseg button { padding: 6px 14px; border-radius: 7px; font-size: 13px; color: var(--dim); background: transparent; border: 0; cursor: pointer; }
+.cap-vmseg button[aria-pressed="true"] { background: var(--selected); color: var(--ink); }
+.cap-vms td a { font-family: var(--mono); }
+.cap-vmx td { background: var(--surface); }
+.cap-vmx .cap-facts { grid-template-columns: 130px minmax(0, 1fr); margin-top: 0; max-width: 720px; }
+.cap-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 13px; }
+.cap-stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 8px; }
+.cap-stats > div { padding: 12px 0 12px 16px; border-left: 1px solid var(--line); color: var(--dim); }
+.cap-stats > div:first-child { padding-left: 0; border-left: 0; }
+.cap-stats .cap-bar { margin-top: 8px; }
+.cap-big { font-size: 26px; line-height: 32px; color: var(--ink); }
+.cap-big small { font-size: 15px; color: var(--dim2); }
+.cap-word { font-size: 15px; font-weight: 600; line-height: 32px; color: var(--ink); }
+.cap-budget { padding: 12px 0 0; margin: 0; font-size: 13px; color: var(--dim); }
+
+/* Firecracker */
+.cap-status { margin: 22px 0 0; font-size: 13px; color: var(--dim); }
+.cap-guard { color: var(--blue-t); }
+
+@media (max-width: 1100px) {
+  .cap-split, .cap-cols, .cap-ovtop { grid-template-columns: minmax(0, 1fr); }
+  .cap-main { border-right: 0; }
+  .cap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) { .cap { margin: -20px -16px -40px; } .cap > .page-head, .cap-page { padding-left: 16px; padding-right: 16px; } }

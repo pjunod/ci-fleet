@@ -1,0 +1,428 @@
+#!/usr/bin/env bash
+# Install or upgrade ci-fleet on this host, from this checkout (docs/INSTALL.md).
+#   sudo deploy/install collector [--forge-token-file F] [--lane-token-file F] [--ssh-ca] [collector.json]
+#   sudo deploy/install agent [--collector URL] [--token-file F] [--guests] [agent.json]
+#             [--access --access-users U1,U2 --access-ca CA.pub --access-shared-key SHARED.pub
+#              --access-break-glass BG.pub]
+#   sudo deploy/install agent --remove-access
+# The collector makes the shared agent token (/etc/ci-fleet/agent.token) on its
+# first install. An agent with no config file gets {"collector": URL} and finds
+# its runners itself (cifleet/discover.py). --guests also installs the agent in
+# every running Incus runner VM this host's agent discovered. A guest's
+# egress reaches only the forge, so its agent writes its report to
+# /run/ci-fleet/report.json and this host's agent relays it.
+# On a Mac without passwordless sudo, `install agent` run as the user installs a
+# user LaunchAgent under ~/.local and ~/.config instead (the M3's standby
+# controller and Lima VM run as that user, so the agent sees them all).
+# Re-running upgrades in place; a config file is replaced only when one is given.
+# Brokered SSH access (docs/OPERATIONS.md): `agent --access ...` installs or upgrades the agent, then
+# configures this host's sshd for it (deploy/ssh/install-access: the break-glass key is ensured in each
+# user's ~/.ssh/authorized_keys, the access directory and the sshd fragment are written and checked with
+# sshd -t and sshd -T, and only then is the shared key moved out of ~/.ssh/authorized_keys). The inputs and
+# sshd's configuration are checked before anything changes. `agent --remove-access` only takes access out
+# again (the shared key back, the fragment and access directory gone; the break-glass key stays); it takes
+# no other option. Both need root: the macOS user-mode install refuses them. `collector --ssh-ca` makes
+# the coordinator's CA key /etc/ci-fleet/ssh-ca/ca_key once and hands it to the collector as the systemd
+# credential ssh-ca.key (only while the key exists).
+set -euo pipefail
+usage() { echo 'usage: install collector [--forge-token-file F] [--lane-token-file F] [--ssh-ca] [collector.json]' >&2
+          echo '       install agent [--collector URL] [--token-file F] [--guests] [agent.json]' >&2
+          echo '             [--access --access-users U1,U2 --access-ca CA.pub --access-shared-key SHARED.pub --access-break-glass BG.pub]' >&2
+          echo '       install agent --remove-access' >&2; exit 2; }
+[ "$#" -ge 1 ] || usage
+role=$1; shift
+[ "$role" = collector ] || [ "$role" = agent ] || usage
+config='' collector='' token_file='' forge_token_file='' lane_token_file='' guests=0 tls_enabled=0 ssh_ca=0
+access=0 remove_access=0 access_users='' access_ca='' access_shared='' access_break_glass=''
+while [ "$#" -gt 0 ]; do
+  case $1 in
+    --collector) [ "$role" = agent ] || usage; collector=${2:?}; shift 2 ;;
+    --token-file) [ "$role" != collector ] || usage; token_file=${2:?}; shift 2 ;;
+    --guests) [ "$role" = agent ] || usage; guests=1; shift ;;
+    --forge-token-file) [ "$role" = collector ] || usage; forge_token_file=${2:?}; shift 2 ;;
+    --lane-token-file) [ "$role" = collector ] || usage; lane_token_file=${2:?}; shift 2 ;;
+    --ssh-ca) [ "$role" = collector ] || usage; ssh_ca=1; shift ;;
+    --access) [ "$role" = agent ] || usage; access=1; shift ;;
+    --remove-access) [ "$role" = agent ] || usage; remove_access=1; shift ;;
+    --access-users) [ "$role" = agent ] || usage; access_users=${2:?}; shift 2 ;;
+    --access-ca) [ "$role" = agent ] || usage; access_ca=${2:?}; shift 2 ;;
+    --access-shared-key) [ "$role" = agent ] || usage; access_shared=${2:?}; shift 2 ;;
+    --access-break-glass) [ "$role" = agent ] || usage; access_break_glass=${2:?}; shift 2 ;;
+    -*) usage ;;
+    *) [ -z "$config" ] || usage; config=$1; shift ;;
+  esac
+done
+if [ "$access" = 1 ]; then
+  [ -n "$access_users" ] && [ -n "$access_ca" ] && [ -n "$access_shared" ] && [ -n "$access_break_glass" ] || usage
+else
+  [ -z "$access_users$access_ca$access_shared$access_break_glass" ] || usage
+fi
+if [ "$remove_access" = 1 ]; then
+  [ "$access" = 0 ] && [ "$guests" = 0 ] && [ -z "$config$collector$token_file" ] || usage
+fi
+# Make the access inputs absolute: the checks and the apply step run from different directories.
+for name in access_ca access_shared access_break_glass; do
+  value=${!name}
+  case $value in ''|/*) ;; *) printf -v "$name" '%s/%s' "$PWD" "$value" ;; esac
+done
+user_mode=0
+if [ "$(id -u)" -ne 0 ]; then
+  if [ "$access" = 1 ] || [ "$remove_access" = 1 ]; then
+    echo 'install: --access and --remove-access need root (sudo): the agent must run as root to manage' \
+         "the root-owned files sshd reads; this Mac's user-mode LaunchAgent install cannot" >&2; exit 2
+  fi
+  if [ "$(uname -s)" = Darwin ] && [ "$role" = agent ]; then
+    user_mode=1
+  else
+    echo 'install: run as root' >&2; exit 1
+  fi
+fi
+here=$(cd -P -- "$(dirname -- "$0")" && pwd -P)
+root=$(cd -P -- "$here/.." && pwd -P)
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' || { echo 'install: python3 3.9+ required' >&2; exit 1; }
+if [ "$role" != agent ]; then
+  python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' || { echo "install: the $role needs python3 3.11+ (tomllib)" >&2; exit 1; }
+fi
+if [ "$(uname -s)" = Darwin ]; then
+  [ "$role" = agent ] || { echo 'install: only the agent runs on macOS' >&2; exit 2; }
+  [ "$guests" = 0 ] || { echo 'install: --guests is for Incus hosts' >&2; exit 2; }
+  if [ "$user_mode" = 1 ]; then
+    dest=$HOME/.local/lib/ci-fleet etc=$HOME/.config/ci-fleet state=$HOME/.local/state/ci-fleet
+    mkdir -p "$state"
+  else
+    dest=/usr/local/lib/ci-fleet etc=/usr/local/etc/ci-fleet state=/var/log
+  fi
+else
+  dest=/opt/ci-fleet etc=/etc/ci-fleet
+fi
+
+# -- brokered access removal: nothing else ---------------------------------------
+access_tool=$here/ssh/install-access
+if [ "$remove_access" = 1 ]; then
+  PYTHONPATH="$root" python3 "$access_tool" remove || exit 1
+  exit 0
+fi
+
+# -- configuration and tokens, checked before anything changes -----------------
+install -d -m 0750 "$etc"
+access_args=(--users "$access_users" --ca "$access_ca" --shared-key "$access_shared" --break-glass "$access_break_glass")
+if [ "$access" = 1 ]; then
+  PYTHONPATH="$root" python3 "$access_tool" check "${access_args[@]}" || exit 1
+fi
+if [ "$ssh_ca" = 1 ]; then
+  command -v ssh-keygen >/dev/null || { echo 'install: --ssh-ca needs ssh-keygen (openssh-client) on the collector host' >&2; exit 1; }
+fi
+if [ -n "$config" ]; then
+  python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$config" || { echo "install: $config is not JSON" >&2; exit 2; }
+fi
+if [ "$role" = collector ]; then
+  if [ -n "$forge_token_file" ]; then install -m 0600 "$forge_token_file" "$etc/forge.token"; fi
+  # The lane bot's token (batch execution, docs/OPERATIONS.md "Batches"); without it requests run solo.
+  if [ -n "$lane_token_file" ]; then install -m 0600 "$lane_token_file" "$etc/lane.token"; fi
+  [ -s "$etc/forge.token" ] || { echo "install: put an org owner's forge token (it lists the org's runners) in $etc/forge.token (or pass --forge-token-file)" >&2; exit 1; }
+  [ -n "$config" ] || [ -s "$etc/collector.json" ] || { echo "install: give a collector config (deploy/collector.example.json)" >&2; exit 2; }
+  if [ ! -s "$etc/agent.token" ]; then
+    (umask 077; python3 -c 'import secrets; print(secrets.token_hex(32))' > "$etc/agent.token")
+    echo "install: made the shared agent token $etc/agent.token"
+  fi
+  # Validate TLS credentials before publishing code or changing the service.
+  tls_enabled=$(PYTHONPATH="$root" python3 - "${config:-$etc/collector.json}" "$etc" "$root" <<'EOF_TLS'
+import json,sys
+from cifleet.transport import server_context,sync_tls_dropin
+config=json.load(open(sys.argv[1])); tls=config.get('tls')
+if tls is not None:
+    if type(tls) is not dict or set(tls)!={'certificate_file','private_key_file','client_url'}:
+        raise SystemExit('install: invalid TLS configuration')
+    if tls['certificate_file']!='$CREDENTIALS_DIRECTORY/tls.crt' or tls['private_key_file']!='$CREDENTIALS_DIRECTORY/tls.key':
+        raise SystemExit('install: TLS requires systemd credential paths tls.crt and tls.key')
+    server_context(dict(tls,certificate_file=sys.argv[2]+'/tls.crt',private_key_file=sys.argv[2]+'/tls.key'))
+sync_tls_dropin('/etc/systemd/system/ci-fleetd.service.d/tls.conf',sys.argv[3]+'/deploy/ci-fleetd-tls.conf.example',tls is not None)
+print('1' if tls is not None else '0')
+EOF_TLS
+)
+else
+  if [ -n "$token_file" ]; then install -m 0600 "$token_file" "$etc/agent.token"; fi
+  # A guest's agent writes its report for the host agent to relay: no token.
+  case $collector in file:*) ;; *)
+  [ -s "$etc/agent.token" ] || { echo "install: put the collector's agent token in $etc/agent.token (or pass --token-file)" >&2; exit 1; } ;;
+  esac
+  # The access sync asks access_collector when set (a guarded owner's direct URL beside its tunnel).
+  python3 - "${config:-$etc/agent.json}" <<'EOF_ACCESS' || exit 2
+import json, os, sys
+path = sys.argv[1]
+config = json.load(open(path)) if os.path.exists(path) else {}
+url = config.get("access_collector") if isinstance(config, dict) else None
+if url is not None and not (type(url) is str and url.startswith(("http://", "https://"))):
+    sys.exit(f"install: access_collector in {path} must be an http:// or https:// URL")
+EOF_ACCESS
+  if [ -z "$collector" ]; then
+    python3 -c 'import json,sys; sys.exit(not json.load(open(sys.argv[1])).get("collector"))' \
+        "${config:-$etc/agent.json}" 2>/dev/null ||
+      { echo 'install: give --collector URL, or an agent config with "collector"' >&2; exit 2; }
+  fi
+  # A guarded owner keeps its collector URL (its owner tunnel) and its pinned agent tree
+  # (cifleet/owner_pin.py): refuse a --collector that would replace the URL, or a pin we cannot keep.
+  if [ "$(uname -s)" = Linux ]; then
+    PYTHONPATH="$root" python3 -m cifleet.owner_pin check --config "${config:-$etc/agent.json}" \
+        --current "$etc/agent.json" --collector "$collector" || exit 2
+  fi
+fi
+
+# -- code ----------------------------------------------------------------------
+install -d -m 0755 "$(dirname "$dest")"
+staging=$(mktemp -d "${dest}.new.XXXXXX")
+trap 'rm -rf "$staging"' EXIT
+cp -R "$root/cifleet" "$root/ui" "$staging/"
+install -m 0755 "$root/ci-fleetd" "$root/ci-fleet-agent" "$root/ci-fleet" "$staging/"
+find "$staging" -name __pycache__ -prune -exec rm -rf {} +
+# The collector runs as a DynamicUser: the code must be world-readable whatever
+# mktemp's mode and the copying user's umask were.
+[ "$user_mode" = 1 ] || chown -R 0:0 "$staging"
+chmod -R u=rwX,go=rX "$staging"
+rm -rf "$dest.old"
+[ -d "$dest" ] && mv "$dest" "$dest.old"
+mv "$staging" "$dest"
+trap - EXIT
+rm -rf "$dest.old"
+
+if [ -n "$config" ]; then install -m 0640 "$config" "$etc/$role.json"; fi
+if [ "$role" = agent ] && { [ -n "$collector" ] || [ "$user_mode" = 1 ]; }; then
+  python3 - "$etc/agent.json" "$collector" "$user_mode" "$etc" "${state:-}" <<'EOF'
+import json, os, sys
+path, url, user_mode, etc, state = sys.argv[1:]
+config = json.load(open(path)) if os.path.exists(path) else {}
+if url:
+    config["collector"] = url
+if user_mode == "1":  # the system defaults are not writable by the user
+    config.setdefault("token_file", os.path.join(etc, "agent.token"))
+    config.setdefault("paused_dir", os.path.join(state, "paused"))
+with open(path + ".new", "w") as out:
+    json.dump(config, out, indent=2)
+    out.write("\n")
+os.chmod(path + ".new", 0o640)
+os.replace(path + ".new", path)
+EOF
+fi
+# The installed CLI answers from this host's collector without further setup.
+url=$(python3 - "$etc/$role.json" "$role" <<'EOF'
+import json, sys
+config = json.load(open(sys.argv[1]))
+if sys.argv[2] == "collector":
+    print(config["tls"]["client_url"] if config.get("tls") else "http://127.0.0.1:" + config.get("listen", "0.0.0.0:8790").rsplit(":", 1)[1])
+else:
+    print(config["collector"])
+EOF
+)
+case $url in file:*) ;; *) python3 - "$etc/$role.json" "$dest/ci-fleet.fleet.json" "$url" <<'EOF_CLI'
+import json,sys
+config=json.load(open(sys.argv[1]));cli={'collector':sys.argv[3]}
+if config.get('collector_ca_file'):cli['collector_ca_file']=config['collector_ca_file']
+json.dump(cli,open(sys.argv[2],'w'))
+EOF_CLI
+;; esac
+
+# -- drain markers -------------------------------------------------------------
+# The native service owner refuses admission while the host-mode drain-marker directory is missing,
+# runs through a symlink or is not root-owned (cifleet/drain_markers.py). Make it, and say so if it
+# cannot be made safe here (a collector host). A warning, never a failed install.
+# Guests (--collector file:) run no native owner and are skipped.
+if [ "$role" = agent ] && [ "$user_mode" = 0 ]; then
+  case $collector in file:*) ;; *)
+    python3 -I "$dest/cifleet/drain_markers.py" "$etc/agent.json" || echo 'install: warning: drain-marker check failed' >&2 ;;
+  esac
+fi
+if [ "$role" = collector ] && [ -d /var/lib/ci-fleet/paused ] && [ ! -L /var/lib/ci-fleet ]; then
+  echo 'install: warning: /var/lib/ci-fleet holds agent drain markers; the collector takes this directory and' \
+       'hands them to its dynamic user, so do not run the native service owner here (docs/INSTALL.md "State directories")' >&2
+fi
+
+# -- service -------------------------------------------------------------------
+# (Re)load a launchd job: wait for bootout to finish (bootstrapping too soon
+# fails with "Input/output error"), clear a disabled override, then check it runs.
+launchd_load() {
+  local domain=$1 plist=$2 log=$3 label=tv.plurx.ci-fleet-agent tries out
+  launchctl bootout "$domain/$label" 2>/dev/null || true
+  for tries in 1 2 3 4 5 6 7 8 9 10; do
+    launchctl print "$domain/$label" >/dev/null 2>&1 || break
+    sleep 1
+  done
+  launchctl enable "$domain/$label"
+  for tries in 1 2 3; do
+    launchctl bootstrap "$domain" "$plist" && break
+    [ "$tries" = 3 ] && { echo "install: launchctl bootstrap $domain failed" >&2; return 1; }
+    sleep 2
+  done
+  sleep 3
+  out=$(launchctl print "$domain/$label" 2>&1 || true)
+  case $out in *"state = running"*) ;; *) tail -20 "$log" >&2; return 1 ;; esac
+}
+if [ "$(uname -s)" = Darwin ] && [ "$user_mode" = 1 ]; then
+  launchctl print "gui/$(id -u)" >/dev/null 2>&1 || {
+    echo "install: $(id -un) is not logged in at this Mac's console, so its LaunchAgents (this agent," >&2
+    echo "install: the standby controller, Lima) cannot run; log in and re-run" >&2; exit 1; }
+  plist=$HOME/Library/LaunchAgents/tv.plurx.ci-fleet-agent.plist
+  mkdir -p "$HOME/Library/LaunchAgents"
+  # Rewritten with plistlib, so any character in $HOME is safe.
+  python3 - "$here/tv.plurx.ci-fleet-agent.plist" "$plist.new" "$dest" "$etc" "$state/agent.log" <<'EOF'
+import plistlib, sys
+source, target, dest, etc, log = sys.argv[1:]
+info = plistlib.load(open(source, "rb"))
+info["ProgramArguments"] = ["/usr/bin/python3", dest + "/ci-fleet-agent", "--config", etc + "/agent.json"]
+info["StandardOutPath"] = info["StandardErrorPath"] = log
+plistlib.dump(info, open(target, "wb"))
+EOF
+  plutil -lint "$plist.new" >/dev/null || exit 1
+  mv "$plist.new" "$plist"
+  launchd_load "gui/$(id -u)" "$plist" "$state/agent.log"
+elif [ "$(uname -s)" = Darwin ]; then
+  install -m 0644 "$here/tv.plurx.ci-fleet-agent.plist" /Library/LaunchDaemons/
+  launchd_load system /Library/LaunchDaemons/tv.plurx.ci-fleet-agent.plist /var/log/ci-fleet-agent.log
+else
+  case $role in collector) unit=ci-fleetd.service ;; *) unit=ci-fleet-agent.service ;; esac
+  if [ "$role" = agent ]; then
+    # The agent's state moved to its own StateDirectory (docs/INSTALL.md, "State directories").
+    # Carry its reconcile state over once; leave everything else in /var/lib/ci-fleet alone:
+    # on a collector host that directory and its database belong to the collector.
+    # The old agent is stopped first so it cannot write the file again behind the move, and the
+    # file is given back to root: a collector restart may have handed it to the dynamic user.
+    old=/var/lib/ci-fleet/reconcile.json new=/var/lib/ci-fleet-agent/reconcile.json
+    if [ -f "$old" ] && [ ! -L "$old" ] && [ ! -e "$new" ]; then
+      systemctl stop "$unit" 2>/dev/null || true
+      install -d -m 0755 "${new%/*}"
+      mv "$old" "$new"
+      chown 0:0 "$new"; chmod 0644 "$new"
+      echo "install: moved $old to $new"
+    fi
+  fi
+  install -m 0644 "$here/$unit" /etc/systemd/system/
+  if [ "$role" = collector ]; then
+    PYTHONPATH="$dest" python3 - "$here/ci-fleetd-tls.conf.example" "$tls_enabled" <<'EOF_DROPIN'
+import sys
+from cifleet.transport import sync_tls_dropin
+sync_tls_dropin('/etc/systemd/system/ci-fleetd.service.d/tls.conf',sys.argv[1],sys.argv[2]=='1',apply=True)
+EOF_DROPIN
+    # The lane bot token reaches the collector as a credential only when it exists:
+    # LoadCredential of a missing file would stop the collector from starting.
+    lane_dropin=/etc/systemd/system/ci-fleetd.service.d/lane.conf
+    if [ -s "$etc/lane.token" ]; then
+      install -d -m 0755 "${lane_dropin%/*}"
+      printf '[Service]\nLoadCredential=lane.token:%s/lane.token\n' "$etc" > "$lane_dropin"
+    else
+      rm -f "$lane_dropin"
+    fi
+    # The brokered-access CA (docs/OPERATIONS.md): made once with --ssh-ca, never printed or copied. Like the
+    # lane token it reaches the collector as a credential (ssh-ca.key) only while the key exists.
+    ca_dir=$etc/ssh-ca ca_dropin=/etc/systemd/system/ci-fleetd.service.d/ssh-ca.conf
+    if [ "$ssh_ca" = 1 ] && [ ! -s "$ca_dir/ca_key" ]; then
+      install -d -m 0700 -o 0 -g 0 "$ca_dir"
+      rm -f "$ca_dir/ca_key" "$ca_dir/ca_key.pub"
+      (umask 077; ssh-keygen -q -t ed25519 -N '' -C ci-fleet-coordinator-ca -f "$ca_dir/ca_key" </dev/null >/dev/null)
+      echo "install: made the brokered-access CA key $ca_dir/ca_key"
+    fi
+    if [ -s "$ca_dir/ca_key" ]; then
+      chown 0:0 "$ca_dir" "$ca_dir/ca_key"; chmod 0700 "$ca_dir"; chmod 0600 "$ca_dir/ca_key"
+      command -v ssh-keygen >/dev/null || echo 'install: warning: no ssh-keygen here, so the collector cannot sign access certificates' >&2
+      if [ ! -s "$ca_dir/ca_key.pub" ] && command -v ssh-keygen >/dev/null; then
+        ssh-keygen -y -f "$ca_dir/ca_key" > "$ca_dir/ca_key.pub.new" && mv "$ca_dir/ca_key.pub.new" "$ca_dir/ca_key.pub"
+      fi
+      [ ! -e "$ca_dir/ca_key.pub" ] || chmod 0644 "$ca_dir/ca_key.pub"
+      install -d -m 0755 "${ca_dropin%/*}"
+      printf '[Service]\nLoadCredential=ssh-ca.key:%s/ca_key\n' "$ca_dir" > "$ca_dropin.new"
+      chmod 0644 "$ca_dropin.new"; mv "$ca_dropin.new" "$ca_dropin"
+    else
+      rm -f "$ca_dropin"
+    fi
+  fi
+  if [ "$role" = agent ]; then
+    # A guarded owner's drop-in that pins the agent to an immutable tree is re-pinned to a
+    # content-addressed copy of the code just installed (cifleet/owner_pin.py); the previous
+    # tree stays, and the drop-in goes back to it if the agent does not come up below.
+    PYTHONPATH="$dest" python3 -m cifleet.owner_pin pin --source "$dest" --config "$etc/agent.json"
+    # The access sync (docs/OPERATIONS.md, "Access sync without the agent"): brokered grants are installed and
+    # revoked on its own timer, so a stopped or failing agent does not freeze them. Hosts only: a guest has no
+    # brokered access. It does nothing until brokered access is installed.
+    case $url in file:*) ;; *)
+      install -m 0644 "$here/ci-fleet-access-sync.service" "$here/ci-fleet-access-sync.timer" /etc/systemd/system/
+      access_sync=1 ;;
+    esac
+  fi
+  systemctl daemon-reload
+  systemctl enable --quiet "$unit"
+  # Before the agent restarts: if the agent then fails to come up, grants still reach this host.
+  if [ "${access_sync:-0}" = 1 ]; then
+    systemctl enable --quiet --now ci-fleet-access-sync.timer
+  fi
+  # A re-pinned guarded owner that does not come up on its new tree goes back to the tree it
+  # ran before (owner_pin rollback restores the drop-in), so the owner is not left down.
+  repin_back() {
+    [ "$role" = agent ] || return 0
+    PYTHONPATH="$dest" python3 -m cifleet.owner_pin rollback || return 0
+    systemctl daemon-reload
+    systemctl restart "$unit" || true
+  }
+  systemctl restart "$unit" || true  # judged by is-active below
+  sleep 3  # a unit that fails at start (bad config, unreadable code) has exited by now
+  systemctl is-active --quiet "$unit" ||  # a crashing unit is "activating (auto-restart)" here
+    { systemctl --no-pager --lines=20 status "$unit" >&2; repin_back; exit 1; }
+  if [ "$role" = agent ]; then
+    PYTHONPATH="$dest" python3 -m cifleet.owner_pin verify --pid "$(systemctl show -p MainPID --value "$unit")" ||
+      { repin_back; exit 1; }
+  fi
+fi
+if [ "$role" = agent ] && [ "$(uname -s)" = Linux ]; then
+  # needrestart (run by unattended-upgrades) must not restart a runner mid-job. The directory is
+  # made even if needrestart is not installed yet: harmless without it, effective once it arrives.
+  nr=${NEEDRESTART_CONF_D:-/etc/needrestart/conf.d}
+  install -d -m 0755 "$nr"
+  case $url in
+    # A guest's agent reports its runners' stale libraries but not docker/containerd, so it does not hide those.
+    file:*) grep -vE 'q\(\^(docker|containerd)\)' "$here/ci-fleet-runners.needrestart.conf" > "$nr/ci-fleet-runners.conf.new"
+            chmod 0644 "$nr/ci-fleet-runners.conf.new"; mv "$nr/ci-fleet-runners.conf.new" "$nr/ci-fleet-runners.conf" ;;
+    *) install -m 0644 "$here/ci-fleet-runners.needrestart.conf" "$nr/ci-fleet-runners.conf" ;;
+  esac
+fi
+if [ "$role" = agent ]; then
+  echo "install: agent on $(hostname) reports to ${url/#file:/the host agent via } as:"
+  python3 "$dest/ci-fleet-agent" --config "$etc/agent.json" --discover |
+    python3 -c 'import json,sys; c=json.load(sys.stdin); print("  agent", c["agent"], "host", c["host"], "role", c["role"]); [print("  runner", r["name"], "(" + r["kind"] + ")") for r in c["runners"]]'
+else
+  echo "install: collector listening on ${url#http://127.0.0.1}; console and API at that port"
+  if [ -s "$etc/ssh-ca/ca_key.pub" ]; then
+    echo "install: brokered-access CA public key $etc/ssh-ca/ca_key.pub" \
+         "($(ssh-keygen -l -f "$etc/ssh-ca/ca_key.pub" | awk '{print $2}')): copy it for install agent --access-ca"
+  fi
+fi
+
+# -- brokered SSH access -----------------------------------------------------------
+# After the agent is installed and running: it rewrites the per-user files from here on.
+if [ "$access" = 1 ]; then
+  PYTHONPATH="$root" python3 "$access_tool" apply "${access_args[@]}" || exit 1
+fi
+
+# -- Incus runner guests -------------------------------------------------------
+[ "$guests" = 1 ] || exit 0
+command -v incus >/dev/null || { echo 'install: --guests: no incus on this host' >&2; exit 1; }
+# The guests are the Incus runners this host's agent discovered (cifleet/discover.py).
+guests_list=$(python3 "$dest/ci-fleet-agent" --config "$etc/agent.json" --discover |
+  python3 -c 'import json,sys; c=json.load(sys.stdin); [print(c["incus_project"], r["vm"]) for r in c["runners"] if r["kind"] == "incus"]')
+[ -n "$guests_list" ] || echo "install: --guests: this host has no Incus runner VMs"
+failed=0
+while read -r project vm <&3; do
+  [ -n "$vm" ] || continue
+  status=$(incus info --project "$project" "$vm" 2>/dev/null | awk '/^Status:/ {print $2; exit}' || true)
+  if [ "$status" != RUNNING ]; then
+    echo "install: guest $vm is ${status:-missing}; skipped (re-run once it is running)"
+    continue
+  fi
+  src=/var/lib/ci-fleet-src
+  if tar -C "$root" -cf - --exclude .git --exclude __pycache__ . |
+       incus exec --project "$project" "$vm" -- sh -c "rm -rf $src && mkdir -m 0700 -p $src && tar --no-same-owner -xf - -C $src" &&
+     incus exec --project "$project" "$vm" -- "$src/deploy/install" agent --collector file:/run/ci-fleet/report.json </dev/null; then
+    incus exec --project "$project" "$vm" -- rm -rf "$src" </dev/null
+  else
+    incus exec --project "$project" "$vm" -- rm -rf "$src" </dev/null 2>/dev/null || true
+    echo "install: guest $vm FAILED" >&2
+    failed=1
+  fi
+done 3<<< "$guests_list"
+exit "$failed"

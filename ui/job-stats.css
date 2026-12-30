@@ -1,0 +1,42 @@
+/* Jobs › Stats (ui/job-stats.js). Tables and the window selector: page-jobs.css.
+ * No red and no green: succeeded blue, failed orange, cancelled violet, skipped hatched
+ * (its grey is too close to the violet to stand on hue alone). */
+.jstats .s0 { --c: var(--blue); } .jstats .s1 { --c: var(--orange); } .jstats .s2 { --c: var(--violet); }
+.jstats .s4 { --c: var(--grey); } /* waiting jobs: no outcome yet */
+.jstats .s3 { --c: repeating-linear-gradient(45deg, var(--line3) 0 2px, var(--bg) 2px 4px); }
+.jstats .legend > span { gap: 0; }
+.js-key { flex: none; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--c); }
+.js-totals { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 24px; padding: 20px 0 14px; }
+.js-totals b { display: block; font: 600 26px/32px var(--mono); }
+.js-totals .k { display: flex; align-items: center; font-size: 13px; color: var(--dim); }
+.js-totals .of { font-size: 12px; color: var(--dim2); }
+.js-mix { display: flex; gap: 2px; height: 8px; }
+.js-mix i { min-width: 2px; border-radius: 2px; background: var(--c); }
+.jt .js-mix { min-width: 80px; margin-top: 5px; }
+.js-plot { display: grid; grid-template-columns: 44px minmax(0, 1fr); font: 11px var(--mono); color: var(--dim2); }
+.js-axis, .js-bars { position: relative; height: var(--h); }
+.js-axis span { position: absolute; right: 10px; transform: translateY(50%); }
+.js-bars { display: flex; }
+.js-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.js-col { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.js-col:hover { background: var(--raised); }
+.js-stack { width: min(72%, 44px); display: flex; flex-direction: column-reverse; gap: 2px; }
+.js-dense .js-stack { gap: 1px; }
+.js-stack i { display: block; min-height: 1px; background: var(--c); }
+.js-stack i:last-child { border-radius: 4px 4px 0 0; }
+.js-days { grid-column: 2; display: flex; padding-top: 6px; }
+.js-days span { flex: 1; min-width: 0; display: flex; justify-content: center; white-space: nowrap; }
+.js-dense .js-days span:last-child { justify-content: flex-end; }
+.js-tip { display: none; position: absolute; z-index: 5; top: 8px; left: calc(100% + 6px); min-width: 170px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line2); border-radius: 8px; font: 12px/19px var(--sans); color: var(--ink); white-space: nowrap; pointer-events: none; }
+.js-late .js-tip { left: auto; right: calc(100% + 6px); }
+.js-col:hover .js-tip { display: block; }
+.js-tip > span { display: flex; align-items: center; }
+.js-tip b { margin-left: auto; padding-left: 16px; font-family: var(--mono); }
+.js-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 40px; }
+.js-scroll { overflow-x: auto; }
+.js-scroll .jt { min-width: 760px; }
+.js-scroll .jt td:first-child { overflow-wrap: break-word; } /* a job name wraps between words, not letters */
+.js-data { margin-top: 18px; font-size: 13px; }
+.js-data summary { cursor: pointer; color: var(--dim); }
+@media (max-width: 820px) { .js-two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .js-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .js-alt { visibility: hidden; } }

@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+"""Report collector health and Operations API support using GET requests only."""
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from cifleet.operations_check import main
+raise SystemExit(main())

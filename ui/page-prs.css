@@ -1,0 +1,112 @@
+/* Styles for page-prs.js only. Shared shell and tokens: shell.css. Lane: lane.css. */
+.pp-page { color: var(--ink); }
+.pp-head { align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 0; }
+.pp-head .page-title { display: flex; align-items: baseline; gap: 14px; }
+.pp-head .page-line { margin: 0; }
+.orange { color: var(--orange-t); } .violet { color: var(--violet-t); }
+.pp-tag.orange { border-color: var(--orange); color: var(--orange-t); }
+.pp-tag.violet, .ln-tag.violet { border-color: var(--violet); color: var(--violet-t); }
+.pp-tag.blue, .ln-tag.blue { border-color: var(--blue); color: var(--blue-t); }
+.pp-tag, .ln-tag { color: var(--dim); }
+.g-ok { color: var(--blue-t); } .g-stuck, .g-fail { color: var(--orange); } .g-todo, .g-skip { color: var(--grey); }
+.pp-warn { margin: 12px 0 0; color: var(--orange-t); font-size: 13px; }
+.pp-note { color: var(--dim2); font-size: 12px; margin: 6px 0; }
+.pp-empty { padding: 28px 8px; color: var(--dim); border-bottom: 1px solid var(--line); }
+
+/* filters */
+.pp-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.pp-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.pp-chip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; font-size: 12px; border-radius: 10px; border: 1px solid var(--line2); background: var(--raised); color: var(--ink); cursor: pointer; }
+.pp-chip:hover { text-decoration: none; color: var(--ink); border-color: var(--line3); }
+.pp-chip[aria-current="page"], .pp-chip[aria-pressed="true"] { background: var(--selected); }
+.pp-chip .mono { font-size: 12px; font-family: var(--sans); }
+.pp-rule { width: 1px; height: 20px; background: var(--line); margin: 0 8px; }
+#pp-filter { margin-left: auto; height: 26px; width: 220px; box-sizing: border-box; background: var(--raised); border: 1px solid var(--line2); border-radius: 8px; padding: 0 10px; font-size: 12px; }
+
+/* the table */
+.pp-table, .pp-gates, .pp-jobs, .pp-runs { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 18px; }
+.pp-table { table-layout: fixed; margin-top: 6px; }
+.pp-table th, .pp-jobs th, .pp-runs th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim2); font-weight: 600; padding: 8px; border-bottom: 1px solid var(--line); }
+.pp-table td, .pp-jobs td, .pp-runs td, .pp-gates td { border-top: 1px solid var(--line); padding: 9px 8px; vertical-align: top; }
+.pp-table td.mono, .pp-table .pp-age { font-size: 13px; white-space: nowrap; }
+.pp-title { color: var(--ink); }
+.pp-owner { color: var(--dim2); font-size: 12px; margin-top: 3px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.pp-where .mono { font-size: 13px; }
+.pp-effort .pr-effort { display: inline-flex; gap: 4px; align-items: center; font: 600 11px/1 var(--mono); text-transform: uppercase; border: 1px solid var(--line2); border-radius: 6px; padding: 3px 6px; color: var(--dim); }
+.pp-effort .effort-action { font: inherit; color: var(--blue-t); background: none; border: 0; padding: 0; cursor: pointer; text-transform: none; }
+
+/* stage strip cells: filled passed, dashed running, diamond stuck, cross failed, hollow not started */
+.pp-strip { display: inline-flex; gap: 4px; align-items: center; vertical-align: middle; flex-wrap: wrap; }
+.sc { display: inline-flex; align-items: center; justify-content: center; width: 11px; height: 11px; box-sizing: border-box; border-radius: 3px; font-size: 13px; line-height: 1; font-style: normal; }
+.sc:hover { text-decoration: none; filter: brightness(1.3); }
+.sc.ok { width: 14px; height: 14px; background: var(--blue); }
+.sc.run { border: 1.5px dashed var(--violet); }
+.sc.todo { border: 1.5px solid var(--line2); }
+.sc.stuck, .sc.fail { width: 14px; height: 14px; color: var(--orange); }
+.sc.skip { width: 14px; height: 14px; color: var(--grey); }
+.pp-strip.lg { gap: 5px; } .pp-strip.lg .sc.ok, .pp-strip.lg .sc.stuck, .pp-strip.lg .sc.fail { width: 15px; height: 15px; }
+.pp-legend { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim2); }
+.pp-legend > span { display: inline-flex; gap: 6px; align-items: center; }
+.pp-legend .pp-legend-r { margin-left: auto; }
+.pp-legend.sm { gap: 14px; margin-top: 8px; padding-top: 8px; }
+.pp-legend.sm i { display: inline-block; width: 12px; height: 8px; border-radius: 2px; }
+
+/* PR page */
+.pp-crumb { font-size: 13px; color: var(--dim); margin-bottom: 10px; }
+.pp-crumb .mono { font-size: 13px; }
+.pp-prhead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pp-prhead h1 { font-size: 22px; line-height: 28px; }
+.pp-prhead h1 .mono { font-weight: 600; }
+.pp-facts { margin-top: 8px; color: var(--dim); font-size: 13px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.pp-facts .mono { font-size: 13px; }
+.pp-band { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.pp-band p { flex: 1 1 360px; font-size: 15px; }
+.pp-cols { display: grid; grid-template-columns: minmax(0, 760fr) minmax(0, 448fr); gap: 40px; }
+.pp-cols > * { min-width: 0; }
+.pp-sec { margin-top: 26px; }
+.pp-sec > h2.lbl, .pp-sechead { padding-bottom: 8px; border-bottom: 1px solid var(--line2); margin-bottom: 0; }
+.pp-sechead { display: flex; align-items: baseline; justify-content: space-between; }
+.pp-sechead a { font-size: 13px; }
+.pp-gates td:first-child { width: 170px; }
+.pp-gates td:nth-child(2) { width: 120px; }
+.pp-bar { display: inline-block; width: 68px; height: 6px; background: var(--track); border-radius: 2px; vertical-align: middle; margin-right: 6px; overflow: hidden; }
+.pp-bar i { display: block; height: 100%; background: var(--blue); }
+.pp-bar.sm { width: 70px; }
+.pp-prog { margin-top: 6px; font-size: 12px; color: var(--dim); }
+.pp-run { margin-top: 10px; }
+.pp-run.next { margin-top: 22px; }
+.pp-runhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+.pp-runhead .mono, .pp-runsum .mono { font-size: 12px; }
+.pp-runstrip { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.pp-runsum { margin-top: 12px; font-size: 12px; color: var(--dim); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pp-minis { display: inline-flex; gap: 2px; }
+.pp-mini { height: 22px; padding: 0 8px; font-size: 11px; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--dim2); cursor: pointer; }
+.pp-mini[aria-pressed="true"] { background: var(--selected); color: var(--ink); }
+.pp-runsum .pp-minis { margin-left: auto; }
+.pp-jobs td:first-child { width: 190px; }
+.pp-jobs .pp-g { width: 28px; text-align: center; }
+.pp-stages { display: flex; align-items: flex-start; gap: 8px; padding: 12px 0; overflow-x: auto; }
+.pp-stage { display: flex; flex-direction: column; gap: 6px; min-width: 140px; }
+.pp-node { display: flex; gap: 6px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-size: 12px; }
+a.pp-node:hover { text-decoration: none; background: var(--raised); }
+.pp-chev { color: var(--dim2); align-self: center; }
+.pp-timing { padding: 10px 0; }
+.pp-trow { display: grid; grid-template-columns: 150px 1fr 70px; gap: 10px; align-items: center; font-size: 12px; min-height: 22px; }
+.pp-track { position: relative; height: 10px; background: var(--track); border-radius: 2px; }
+.pp-track i, .pp-legend.sm i { position: absolute; top: 0; height: 100%; border-radius: 2px; }
+.pp-legend.sm i { position: static; }
+.pp-track b { position: absolute; top: -3px; width: 1px; height: 16px; background: var(--ink); }
+.pp-track .w, .pp-legend .tw { background: repeating-linear-gradient(135deg, var(--grey) 0 2px, transparent 2px 5px); }
+.pp-track .ok, .pp-legend .tok { background: var(--blue); }
+.pp-track .run, .pp-legend .trun { background: var(--violet); }
+.pp-track .fail, .pp-legend .tfail { background: var(--orange); }
+.pp-track .proj, .pp-legend .tproj { background: transparent; border: 1px dashed var(--violet); box-sizing: border-box; }
+.pp-ticks { display: flex; justify-content: space-between; color: var(--dim2); font-size: 11px; }
+.pp-checks { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; }
+.pp-checks .mono { font-size: 13px; }
+.pp-pager { display: flex; gap: 10px; align-items: center; margin-top: 10px; font-size: 12px; }
+.pp-runs td.mono { font-size: 13px; }
+.pp-journal { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.pp-journal li { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.pp-journal .mono { font-size: 13px; }
+@media (max-width: 1100px) { .pp-cols { grid-template-columns: 1fr; gap: 0; } }

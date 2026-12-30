@@ -1,0 +1,250 @@
+{
+ "schema_version": 1,
+ "journal_watermark": 21,
+ "oldest_available_seq": 1,
+ "oldest_available_at": 1795867680,
+ "retention_generation": 0,
+ "pending_journal_events": 0,
+ "journal_complete": true,
+ "retention_days": 90,
+ "actions": [
+  {
+   "action_id": "52c9b76ae2e12a945b3a5a89cad3eb60",
+   "incident_id": null,
+   "command_id": "52c9b70c3372247b",
+   "actor": "sam",
+   "origin": "operator",
+   "action": "drain",
+   "transport": "legacy_volatile",
+   "state": "agent_reported",
+   "version": 4,
+   "protection": "potentially_active",
+   "created_at": 1795875320,
+   "updated_at": 1795875329,
+   "target": {
+    "action": "drain",
+    "reason": "kernel update",
+    "repo": null,
+    "target": "runner 60"
+   },
+   "evidence": {
+    "collector_generation": 1,
+    "expires_at": 1795875380,
+    "offered_at": 1795875324,
+    "owner": "host2",
+    "owner_role": "host",
+    "queued_at": 1795875320,
+    "result_digest": "3277ea2b89bdc24239062117c7d50ae541fc7dac42e6e20e4d60d2a3cf55702a",
+    "target": "runner 60",
+    "uuid": "uuid-runner-60"
+   },
+   "verification": {
+    "level": "unverified"
+   },
+   "resolution": {}
+  },
+  {
+   "action_id": "3f9c12ab9afad5ab4bae8b9be39626c9",
+   "incident_id": null,
+   "command_id": null,
+   "actor": "sam",
+   "origin": "operator",
+   "action": "controller_request",
+   "transport": "coordination",
+   "state": "request_pending",
+   "version": 2,
+   "protection": "potentially_active",
+   "created_at": 1795875060,
+   "updated_at": 1795875060,
+   "target": {
+    "action": "controller_request",
+    "holder": {
+     "effort": "E-4E7F29B898",
+     "harness": "codex",
+     "login": "sam",
+     "session": "41b0e7d2-codex-thread"
+    },
+    "kind": "intent",
+    "purpose": "kernel update and reboot",
+    "request": "3f9c12abea602675de5e3a9f64cec5fe",
+    "target": [
+     "host:host2"
+    ]
+   },
+   "evidence": {
+    "collector_generation": 1,
+    "conflicts": [
+     "81d2e08137f33a087ec91f95e9058713"
+    ],
+    "expires_at": 1795918260,
+    "kind": "intent",
+    "request_id": "3f9c12abea602675de5e3a9f64cec5fe"
+   },
+   "verification": {
+    "level": "unverified"
+   },
+   "resolution": {}
+  },
+  {
+   "action_id": "f78e1ffad9cf7a0c449ab16681866856",
+   "incident_id": null,
+   "command_id": null,
+   "actor": "sam",
+   "origin": "operator",
+   "action": "controller_request",
+   "transport": "coordination",
+   "state": "request_queued",
+   "version": 3,
+   "protection": "potentially_active",
+   "created_at": 1795873620,
+   "updated_at": 1795873620,
+   "target": {
+    "action": "controller_request",
+    "holder": {
+     "effort": "E-BCB7774B8E",
+     "harness": "claude",
+     "login": "sam",
+     "session": "22e0c4a9-claude-session"
+    },
+    "kind": "question",
+    "purpose": "May the release build keep host2 past 11:00?",
+    "request": "8c529b4839c340b3b3c478b638e6d772",
+    "target": []
+   },
+   "evidence": {
+    "collector_generation": 1,
+    "conflicts": [],
+    "decided_by": {
+     "as": "controller",
+     "effort": "E-BCB7774B8E",
+     "epoch": 1,
+     "harness": "claude",
+     "login": "sam",
+     "session": "7f3a91c2-claude-session"
+    },
+    "expires_at": 1795880820,
+    "kind": "question",
+    "reason": "decide once the kernel update is scheduled",
+    "request_id": "8c529b4839c340b3b3c478b638e6d772"
+   },
+   "verification": {
+    "level": "unverified"
+   },
+   "resolution": {}
+  },
+  {
+   "action_id": "6cc3ba5031835d1d3933dffe9f578985",
+   "incident_id": null,
+   "command_id": "fc434d6e6054aa24",
+   "actor": "sam",
+   "origin": "operator",
+   "action": "drain",
+   "transport": "legacy_volatile",
+   "state": "agent_reported",
+   "version": 4,
+   "protection": "potentially_active",
+   "created_at": 1795873191,
+   "updated_at": 1795873200,
+   "target": {
+    "action": "drain",
+    "reason": "kernel update",
+    "repo": null,
+    "target": "g-03"
+   },
+   "evidence": {
+    "collector_generation": 1,
+    "expires_at": 1795873251,
+    "offered_at": 1795873195,
+    "owner": "host2",
+    "owner_role": "host",
+    "queued_at": 1795873191,
+    "result_digest": "e1ebba6fe180dccdac138d58a834b1afb9cb6cc4a0e2757a6c408f5858e69eef",
+    "target": "g-03",
+    "uuid": "uuid-g-03"
+   },
+   "verification": {
+    "level": "unverified"
+   },
+   "resolution": {}
+  },
+  {
+   "action_id": "81d25c3981a844ab26d87b81e5e0309e",
+   "incident_id": null,
+   "command_id": null,
+   "actor": "sam",
+   "origin": "operator",
+   "action": "host_claim",
+   "transport": "coordination",
+   "state": "claim_active",
+   "version": 2,
+   "protection": "potentially_active",
+   "created_at": 1795872600,
+   "updated_at": 1795872600,
+   "target": {
+    "action": "host_claim",
+    "disruptive": true,
+    "holder": {
+     "effort": "E-BCB7774B8E",
+     "harness": "claude",
+     "login": "sam",
+     "session": "7f3a91c2-claude-session"
+    },
+    "left_memory_mib": 4915,
+    "need": {
+     "cpus": 8,
+     "memory_mib": 32768
+    },
+    "purpose": "release build",
+    "target": [
+     "host:host2"
+    ],
+    "ttl": 7200
+   },
+   "evidence": {
+    "claim_id": "81d2e08137f33a087ec91f95e9058713",
+    "collector_generation": 1,
+    "expires_at": 1795879800,
+    "left_memory_mib": 4915
+   },
+   "verification": {
+    "level": "unverified"
+   },
+   "resolution": {}
+  },
+  {
+   "action_id": "b2609a0bdd2b75508c656018eee38dc1",
+   "incident_id": null,
+   "command_id": null,
+   "actor": "sam",
+   "origin": "operator",
+   "action": "controller_role",
+   "transport": "coordination",
+   "state": "role_held",
+   "version": 2,
+   "protection": "history_only",
+   "created_at": 1795867680,
+   "updated_at": 1795867680,
+   "target": {
+    "action": "controller_role",
+    "holder": {
+     "effort": "E-BCB7774B8E",
+     "harness": "claude",
+     "login": "sam",
+     "session": "7f3a91c2-claude-session"
+    },
+    "target": [
+     "controller"
+    ]
+   },
+   "evidence": {
+    "collector_generation": 1,
+    "epoch": 1
+   },
+   "verification": {
+    "level": "unverified"
+   },
+   "resolution": {}
+  }
+ ],
+ "truncated": false
+}

@@ -1,0 +1,102 @@
+/* Lane tab: the requested lane and its shadow batching controller (ui/lane.js). Console tokens only. */
+
+.btn.warn { color: var(--amber-t); border-color: rgba(231,173,102,.5); background: rgba(231,173,102,.10); }
+.kpi-v.green { color: var(--green); } .kpi-v.amber { color: var(--amber-t); } .kpi-v.coral { color: var(--coral-t); }
+
+.lane-node { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--surface); font-size: 12.5px; }
+.lane-node.run { border-color: rgba(141,158,255,.6); background: rgba(141,158,255,.08); }
+.lane-node.red { border-color: rgba(255,148,135,.55); background: rgba(255,148,135,.07); }
+.lane-node.grn { border-color: rgba(113,200,161,.55); background: rgba(113,200,161,.07); }
+.lane-node.skip, .lane-node.shadow { border-style: dashed; border-color: var(--line3); background: transparent; }
+.lane-kids { margin-left: 18px; padding-left: 14px; border-left: 1.5px solid var(--line3); display: flex; flex-direction: column; gap: 6px; }
+.lane-prs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.lane-pr { font: 11.5px var(--mono); padding: 2px 7px; border-radius: 5px; background: var(--raised); border: 1px solid var(--line); }
+.lane-pr.g { border-color: var(--green); color: var(--green); } .lane-pr.c { border-color: var(--coral); color: var(--coral-t); }
+.lane-pr.x { text-decoration: line-through; color: var(--dim); }
+.tbl td.amber { color: var(--amber-t); } .tbl td.green { color: var(--green); } .tbl td.coral { color: var(--coral-t); }
+.badge.violet { color: var(--violet-t); background: rgba(189,159,234,.12); border-color: rgba(189,159,234,.4); }
+
+/* ---- the redesigned console: PRs › Lane, the PR page's Lane panel, Settings › Lane ---- */
+.ln-page { color: var(--ink); }
+.ln-modebar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ln-k { font-size: 13px; color: var(--dim); }
+.ln-seg button { padding: 6px 14px; border-radius: 7px; font-size: 13px; color: var(--dim); background: none; border: 0; cursor: pointer; }
+.ln-seg button[aria-pressed="true"] { background: var(--selected); color: var(--ink); cursor: default; }
+.ln-tag.orange { border-color: var(--orange); color: var(--orange-t); }
+.ln-spacer { flex: 1; }
+.ln-settings { font-size: 14px; margin-left: 4px; }
+.ln-modebar .btn[disabled] { color: var(--dim2); background: transparent; border-color: var(--line); }
+.ln-explain { font-size: 12px; color: var(--dim2); margin-top: 8px; }
+.ln-explain .mono { font-size: 12px; }
+.ln-note { font-size: 12px; color: var(--violet-t); margin-top: 6px; }
+.ln-note.orange, .ln-explain.orange { color: var(--orange-t); }
+.ln-kpis { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line); margin-top: 10px; border-top: 1px solid var(--line); }
+.ln-kpi { display: flex; flex-direction: column; gap: 4px; padding: 12px 0 12px 0; border-right: 1px solid var(--line); }
+.ln-kpi + .ln-kpi { padding-left: 16px; }
+.ln-kpi:last-child { border-right: 0; }
+.ln-kpi .mono { font-size: 26px; line-height: 32px; }
+.ln-kpi span:last-child { font-size: 12px; color: var(--dim); }
+.ln-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+.ln-cols > * { min-width: 0; }
+.ln-sec { margin-top: 26px; }
+.ln-sec > h2.lbl, .ln-sechead { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.ln-sechead { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; }
+.ln-gap { margin-top: 22px; }
+.ln-sig { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.ln-sig-h { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.ln-sig-h .mono { font-size: 11px; }
+.ln-sig-h > .mono { font-size: 13px; color: var(--dim); }
+.ln-sig-h > .mono.blue { color: var(--blue-t); } .ln-sig-h > .mono.orange { color: var(--orange-t); }
+.ln-track { position: relative; display: block; height: 8px; background: var(--raised); border-radius: 2px; margin: 8px 0 2px; }
+.ln-track i { position: absolute; left: 0; top: 0; height: 100%; border-radius: 2px; background: var(--grey); opacity: .7; }
+.ln-track i.blue { background: var(--blue); opacity: 1; } .ln-track i.orange { background: var(--orange); opacity: 1; }
+.ln-track b, .ln-mk { position: absolute; top: -3px; width: 2px; height: 14px; }
+.ln-track b.on, .ln-mk.on { background: var(--blue-t); }
+.ln-track b.off, .ln-mk.off { background: var(--grey); }
+.ln-track b.trip, .ln-mk.trip { background: var(--orange); }
+.ln-mk { position: relative; display: inline-block; height: 10px; top: 1px; }
+.ln-foot { font-size: 11px; color: var(--dim2); margin-top: 10px; }
+.ln-brow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ln-brow .mono { font-size: 13px; min-width: 90px; }
+.ln-seats { padding: 0 0 8px 10px; border-bottom: 1px solid var(--line); margin-top: -4px; }
+.ln-seat { font-size: 13px; color: var(--dim); }
+.ln-shadow { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+.ln-shadow summary { cursor: pointer; }
+.ln-inflight { font-size: 13px; color: var(--dim); padding-top: 10px; }
+.ln-pad { padding: 10px 0; }
+.ln-wide { margin-top: 32px; }
+.ln-table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 18px; }
+.ln-table th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim2); font-weight: 600; padding: 8px; border-bottom: 1px solid var(--line); }
+.ln-table td { border-top: 1px solid var(--line); padding: 10px 8px; vertical-align: top; }
+.ln-table td.mono { font-size: 13px; }
+.ln-table td.r { text-align: right; }
+.ln-meta { font-size: 11px; color: var(--dim2); margin-top: 2px; }
+.ln-chart { display: flex; align-items: flex-end; gap: 3px; height: 104px; padding-top: 12px; border-bottom: 1px solid var(--line2); }
+.ln-bc { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 2px 2px 0 0; }
+.ln-bc.eng { background: rgba(141, 158, 255, .05); }
+.ln-bc i { background: repeating-linear-gradient(135deg, var(--blue) 0 3px, var(--bg) 3px 6px); }
+.ln-bc b { background: var(--blue); }
+.ln-ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim2); margin-top: 6px; }
+.ln-sw { display: inline-block; width: 10px; height: 10px; vertical-align: -1px; }
+.ln-sw.req { background: var(--blue); } .ln-sw.saved { background: repeating-linear-gradient(135deg, var(--blue) 0 2px, var(--bg) 2px 4px); }
+.ln-sw.eng { background: rgba(141, 158, 255, .14); }
+#ln-trends .seg a { font-size: 13px; }
+#ln-trends > .ln-sechead > a { font-size: 14px; }
+.ln-tree { margin-top: 18px; }
+/* the PR page's Lane panel */
+.ln-prstate { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ln-tl { list-style: none; margin: 0; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ln-tl li { display: grid; grid-template-columns: 52px 22px 1fr; align-items: center; padding: 6px 0; }
+.ln-tl .mono { font-size: 13px; }
+.ln-prnote { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ln-pract { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.ln-cli { padding: 10px 0; font-size: 12px; color: var(--dim); }
+.ln-cli summary { cursor: pointer; }
+.ln-cli code { display: block; margin-top: 6px; color: var(--ink); }
+/* Settings › Lane */
+.ln-settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 32px; }
+.ln-field { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ln-field.dirty span { color: var(--violet-t); }
+.ln-field input[type=number] { width: 90px; height: 28px; box-sizing: border-box; background: var(--raised); border: 1px solid var(--line2); border-radius: 8px; padding: 0 8px; font-family: var(--mono); }
+@media (max-width: 1100px) { .ln-cols { grid-template-columns: 1fr; } .ln-kpis { grid-template-columns: repeat(2, 1fr); } }

@@ -1,0 +1,23 @@
+[Unit]
+Description=ci-fleet agent: report this runner host's resources, carry out its controls
+Documentation=https://github.com/pjunod/ci-fleet
+After=network-online.target incus.service docker.service
+Wants=network-online.target
+
+[Service]
+# Root: it reads every runner's cgroup and the Docker socket, and its controls
+# drive systemctl, incus and the runner watchdog.
+ExecStart=/usr/bin/python3 /opt/ci-fleet/ci-fleet-agent --config /etc/ci-fleet/agent.json
+# Its own directory: /var/lib/ci-fleet is the collector's (DynamicUser) on a host
+# that runs both, and a shared StateDirectory= makes systemd move the collector's
+# private directory to root on every agent restart (docs/INSTALL.md, "State directories").
+StateDirectory=ci-fleet-agent
+Restart=on-failure
+RestartSec=10
+CPUQuota=10%
+MemoryMax=100M
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,27 @@
+{
+ "schema_version": 1,
+ "actor": "configuration",
+ "changed_at": 1795867680,
+ "generation": 1,
+ "hash": "fc9d2f945be54ff6bcaa8766ac5aa1e4299998fbd05709298499097666a960c6",
+ "policy": {
+  "allowed_actions": [
+   "start_vm"
+  ],
+  "cooldown_seconds": 900,
+  "max_inflight_global": 1,
+  "max_inflight_per_host": 1,
+  "mode": "observe",
+  "policy_version": 1,
+  "recovery_attempts_per_resource_hour": 1,
+  "require_agent_max_age_seconds": 15,
+  "require_forge_max_age_seconds": 15,
+  "resources": []
+ },
+ "reason": "initial reviewed configuration",
+ "global_hold": null,
+ "global_hold_version": 1,
+ "resources": [],
+ "error": null,
+ "live_qualification": "not_established_by_policy"
+}

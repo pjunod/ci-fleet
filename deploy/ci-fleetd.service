@@ -1,0 +1,29 @@
+[Unit]
+Description=ci-fleet collector: CI placement and capacity console
+Documentation=https://github.com/pjunod/ci-fleet
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/ci-fleet/ci-fleetd
+DynamicUser=yes
+# Root-owned config and tokens reach the unprivileged collector as credentials.
+LoadCredential=collector.json:/etc/ci-fleet/collector.json
+LoadCredential=forge.token:/etc/ci-fleet/forge.token
+LoadCredential=agent.token:/etc/ci-fleet/agent.token
+StateDirectory=ci-fleet
+Restart=on-failure
+RestartSec=10
+# Reserve resources for other services on the collector host.
+# 50% since 2026-12-18 : at 20% a poll's CPU-bound phases ran about five times
+# longer than their CPU time, and cycles overran /healthz's 15 s snapshot freshness.
+CPUQuota=50%
+MemoryMax=300M
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

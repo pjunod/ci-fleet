@@ -1,0 +1,8 @@
+{
+  "collector": "http://127.0.0.1:8790",
+  "forge_url": "https://forge.example.org",
+  "org": "example",
+  "repo": "example/api",
+  "token_file": "~/forgejo_token",
+  "hosts": {}
+}

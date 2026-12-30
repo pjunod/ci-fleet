@@ -1,0 +1,29 @@
+[Unit]
+Description=Trusted plurx paperwork publisher
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ci-fleet-paperwork
+Group=ci-fleet-paperwork
+StateDirectory=ci-fleet-paperwork
+StateDirectoryMode=0700
+WorkingDirectory=/opt/ci-fleet
+LoadCredential=paperwork.token:/etc/ci-fleet/paperwork.token
+ExecStart=/opt/ci-fleet/ci-fleet paperwork serve --config /etc/ci-fleet/paperwork.json
+Restart=on-failure
+RestartSec=15
+UMask=0077
+MemoryMax=2G
+CPUQuota=100%
+TasksMax=64
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

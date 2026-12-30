@@ -1,0 +1,48 @@
+/* The Coordination tab's observe surface (ui/coordination-observe.js). Console tokens only (ui/app.css). */
+.obs-kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.kpi-v.coral { color: var(--coral-t); } .kpi-v.amber { color: var(--amber-t); }
+
+/* occupancy timeline */
+.obs-timeline { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px; }
+.obs-host { display: flex; flex-direction: column; gap: 3px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.obs-hosthead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 2px; }
+.obs-lane, .obs-axis { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 10px; align-items: start; }
+.obs-lane-name { padding-top: 1px; }
+.obs-track { position: relative; min-height: 18px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.obs-track.unobserved { background: transparent; border: 1px dashed var(--line3); display: flex; align-items: center; padding: 2px 8px; height: auto !important; }
+.obs-track.unobserved .obs-none { position: static; color: var(--amber-t); }
+.obs-none { position: absolute; left: 8px; top: 1px; font-size: 11.5px; }
+.obs-bar { position: absolute; height: 9px; border-radius: 2px; min-width: 3px; background: var(--grey); }
+.obs-bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 1; }
+.obs-bar.job { background: var(--blue); }
+.obs-bar.job.fail { background: var(--coral); }
+.obs-bar.claim { background: var(--violet); }
+.obs-bar.intent { background: repeating-linear-gradient(135deg, var(--amber) 0 4px, transparent 4px 7px); border: 1px solid var(--amber); }
+.obs-bar.act { background: var(--coral); box-shadow: inset 0 0 0 1px var(--coral-t); }
+/* An open bar (still running or held) runs to the right edge, which is now. */
+.obs-bar.open { border-top-right-radius: 0; border-bottom-right-radius: 0; box-shadow: inset -3px 0 0 var(--ink); }
+.obs-host.unobserved .obs-hosthead strong { color: var(--dim); }
+.obs-axis { margin-top: -4px; }
+.obs-ticks { position: relative; height: 16px; border-top: 1px solid var(--line3); }
+.obs-tick { position: absolute; top: 2px; transform: translateX(-50%); font: 10.5px var(--mono); color: var(--dim); white-space: nowrap; }
+.obs-tick.now { transform: translateX(-100%); color: var(--ink); }
+.sw.obs-sw-job { background: var(--blue); } .sw.obs-sw-fail { background: var(--coral); }
+.sw.obs-sw-claim { background: var(--violet); }
+.sw.obs-sw-intent { background: repeating-linear-gradient(135deg, var(--amber) 0 3px, transparent 3px 5px); border: 1px solid var(--amber); }
+.sw.obs-sw-act { background: var(--coral); box-shadow: inset 0 0 0 1px var(--coral-t); }
+.sw.obs-sw-open { background: var(--track); box-shadow: inset -3px 0 0 var(--ink); }
+.obs-notes { margin: 4px 0 0; padding-left: 18px; }
+
+/* unclaimed activity list */
+.obs-items { display: flex; flex-direction: column; gap: 10px; }
+.obs-item { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 8px; background: var(--surface);
+  border: 1px solid var(--line); min-width: 0; }
+.obs-item.unclaimed { box-shadow: inset 3px 0 var(--coral); }
+.obs-item.idle { box-shadow: inset 3px 0 var(--amber); }
+.obs-item.unobserved { border-style: dashed; border-color: var(--line3); background: transparent; }
+.obs-cmd { display: block; font-size: 12.5px; padding: 6px 10px; border-radius: 6px; background: var(--raised); overflow-wrap: anywhere; }
+.obs-jobs { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+
+/* journal */
+
+@media (max-width: 620px) { .obs-lane, .obs-axis { grid-template-columns: 1fr; gap: 2px; } .obs-axis > span { display: none; } }

@@ -1,0 +1,58 @@
+{
+ "schema_version": 1,
+ "journal_watermark": 41,
+ "oldest_available_seq": 1,
+ "oldest_available_at": 1795867680,
+ "retention_generation": 0,
+ "pending_journal_events": 0,
+ "journal_complete": true,
+ "retention_days": 90,
+ "action": {
+  "action_id": "7d41e0c69dc791de96e2b57ce1d6d853",
+  "incident_id": null,
+  "command_id": "7d41e020ed6099c4d25a1d69fa3fee43",
+  "actor": "sam",
+  "origin": "operator",
+  "action": "start_vm",
+  "transport": "guarded_v2",
+  "state": "owner_reported",
+  "version": 12,
+  "protection": "history_only",
+  "created_at": 1795875362,
+  "updated_at": 1795875476,
+  "target": {
+   "action": "start_vm",
+   "reason": "restore the store pool",
+   "repo": null,
+   "resource": {
+    "generation": "b3a81f05-6d2c-4e97-90a4-5c7e1d2f8b36",
+    "name": "api-store-01",
+    "uuid": "2d94e7b1-5a30-4c6f-8b12-9f0a3e6d7c48"
+   },
+   "resource_id": "c4a7f1e08b2d4936a5d0e7f31b9c6a28",
+   "target": "api-store-01"
+  },
+  "evidence": {
+   "claim_hash": "eba5aaa4c51e3f15885aec3b96e7cbf5a4605e779b6cb1651f5385d102b9cc0e",
+   "collector_generation": 1,
+   "command_hash": "353f4cc16c9d4ceb1789bcd5c3a68587deaaaa91c7a7ec3d45527475f56a76d2",
+   "disposition_id": "6661a415a87a3dfff160561ace0b575b",
+   "event_id": "22222222222222222222222222222222",
+   "execution": "completed",
+   "expires_at": 1795875370,
+   "reason": "started",
+   "receipt_hash": "74899966eb2209c99b5962b928617a37b22419289f30c6353abc74b508f3a1cf"
+  },
+  "verification": {
+   "consecutive": 0,
+   "current_evidence": "not_available",
+   "current_refusals": [],
+   "demand_since": null,
+   "last_checked_at": 1795875476,
+   "last_pair": null,
+   "level": "unverified",
+   "qualification_revision": "16c2d92d6c5e175d1d0141b0efe8b0f8507128aa1b93b1d6af4c2584e3de6ab2"
+  },
+  "resolution": {}
+ }
+}

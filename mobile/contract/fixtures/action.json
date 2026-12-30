@@ -1,0 +1,45 @@
+{
+ "schema_version": 1,
+ "journal_watermark": 21,
+ "oldest_available_seq": 1,
+ "oldest_available_at": 1795867680,
+ "retention_generation": 0,
+ "pending_journal_events": 0,
+ "journal_complete": true,
+ "retention_days": 90,
+ "action": {
+  "action_id": "52c9b76ae2e12a945b3a5a89cad3eb60",
+  "incident_id": null,
+  "command_id": "52c9b70c3372247b",
+  "actor": "sam",
+  "origin": "operator",
+  "action": "drain",
+  "transport": "legacy_volatile",
+  "state": "agent_reported",
+  "version": 4,
+  "protection": "potentially_active",
+  "created_at": 1795875320,
+  "updated_at": 1795875329,
+  "target": {
+   "action": "drain",
+   "reason": "kernel update",
+   "repo": null,
+   "target": "runner 60"
+  },
+  "evidence": {
+   "collector_generation": 1,
+   "expires_at": 1795875380,
+   "offered_at": 1795875324,
+   "owner": "host2",
+   "owner_role": "host",
+   "queued_at": 1795875320,
+   "result_digest": "3277ea2b89bdc24239062117c7d50ae541fc7dac42e6e20e4d60d2a3cf55702a",
+   "target": "runner 60",
+   "uuid": "uuid-runner-60"
+  },
+  "verification": {
+   "level": "unverified"
+  },
+  "resolution": {}
+ }
+}

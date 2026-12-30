@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What the app keeps (DeviceStore: files/datastore/cifleet.preferences_pb) stays on this device. The
+  operator's token is sealed with a Keystore key that never leaves it, so on another device it is
+  ciphertext nothing opens; the device token of the push registration, the coordination session and
+  the controls kept without an answer each name this install and would be wrong on a second one.
+  `allowBackup="false"` alone does not stop a device-to-device transfer, so both paths are named here.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="datastore" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="datastore" />
+    </device-transfer>
+</data-extraction-rules>

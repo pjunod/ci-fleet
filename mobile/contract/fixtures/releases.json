@@ -1,0 +1,435 @@
+{
+ "generated": 1795875480,
+ "configured": true,
+ "signing": {
+  "state": "online",
+  "seen_at": 1795875476,
+  "stale_after": 300,
+  "lane": [],
+  "wait_limit": 7200
+ },
+ "counts": {
+  "waiting": 1,
+  "current": 1,
+  "failed": 1,
+  "unknown": 1
+ },
+ "testers": {
+  "checked": 1795875056,
+  "problems": []
+ },
+ "apps": [
+  {
+   "id": "cinema",
+   "name": "Cinema",
+   "repo": "acme/api",
+   "cadence": "Every 6 hours if changed",
+   "buildable": true,
+   "blocked": "",
+   "can_rebuild": true,
+   "error": "",
+   "platforms": [
+    {
+     "id": "ios",
+     "state": "waiting",
+     "known": true,
+     "waiting": 2,
+     "oldest_at": 1795866576,
+     "version": "0.12.0",
+     "build": 2841,
+     "commit": "0000000000000000000000000000000000000b18",
+     "at": 1795846076,
+     "testers": "external"
+    },
+    {
+     "id": "tvos",
+     "state": "waiting",
+     "known": true,
+     "waiting": 2,
+     "oldest_at": 1795866576,
+     "version": "0.12.0",
+     "build": 2841,
+     "commit": "0000000000000000000000000000000000000b18",
+     "at": 1795846196,
+     "testers": "review"
+    },
+    {
+     "id": "android",
+     "state": "waiting",
+     "known": true,
+     "waiting": 2,
+     "oldest_at": 1795871876,
+     "version": "0.12.0",
+     "build": 2848,
+     "commit": "0000000000000000000000000000000000000c0f",
+     "at": 1795860176,
+     "testers": "play_internal"
+    }
+   ],
+   "head": "0000000000000000000000000000000000000856",
+   "read_at": 1795875476,
+   "waiting": [
+    {
+     "sha": "0000000000000000000000000000000000000856",
+     "pr": 2134,
+     "title": "Tell clients how long a prepared successor will be kept",
+     "at": 1795872776,
+     "platforms": [
+      "ios",
+      "tvos",
+      "android"
+     ],
+     "url": "http://forge:3000/acme/api/pulls/2134"
+    },
+    {
+     "sha": "0000000000000000000000000000000000000c23",
+     "pr": 3107,
+     "title": "Tell Android the window shows HDR while an HDR picture plays",
+     "at": 1795871876,
+     "platforms": [
+      "android"
+     ],
+     "url": "http://forge:3000/acme/api/pulls/3107"
+    },
+    {
+     "sha": "0000000000000000000000000000000000000c20",
+     "pr": 3104,
+     "title": "Keep an item recovery alive after it attaches a replacement",
+     "at": 1795866576,
+     "platforms": [
+      "ios",
+      "tvos"
+     ],
+     "url": "http://forge:3000/acme/api/pulls/3104"
+    }
+   ],
+   "waiting_count": 3,
+   "oldest_at": 1795866576,
+   "builds": [
+    {
+     "build": 2848,
+     "version": "0.12.0",
+     "at": 1795860176,
+     "commit": "0000000000000000000000000000000000000c0f",
+     "platforms": {
+      "android": 2845
+     },
+     "changes": [
+      {
+       "sha": "0000000000000000000000000000000000000c0f",
+       "pr": 3087,
+       "title": "Tell the server when a prepared switch is on screen",
+       "at": 1795859276,
+       "platforms": [
+        "android"
+       ],
+       "url": "http://forge:3000/acme/api/pulls/3087"
+      }
+     ],
+     "change_count": 1,
+     "touched": [
+      "android"
+     ]
+    },
+    {
+     "build": 2845,
+     "version": "0.12.0",
+     "at": 1795853576,
+     "commit": "0000000000000000000000000000000000000c1d",
+     "platforms": {
+      "android": 2841
+     },
+     "changes": [
+      {
+       "sha": "0000000000000000000000000000000000000c1d",
+       "pr": 3101,
+       "title": "Count the frame-drop suggestion among the quality lists",
+       "at": 1795852676,
+       "platforms": [
+        "android"
+       ],
+       "url": "http://forge:3000/acme/api/pulls/3101"
+      }
+     ],
+     "change_count": 1,
+     "touched": [
+      "android"
+     ]
+    },
+    {
+     "build": 2841,
+     "version": "0.12.0",
+     "at": 1795846196,
+     "commit": "0000000000000000000000000000000000000b18",
+     "platforms": {
+      "ios": 2840,
+      "tvos": 2840,
+      "android": 2840
+     },
+     "changes": [],
+     "change_count": 0,
+     "touched": []
+    },
+    {
+     "build": 2840,
+     "version": "0.12.0",
+     "at": 1795844276,
+     "commit": "0000000000000000000000000000000000000b17",
+     "platforms": {
+      "ios": null,
+      "tvos": null,
+      "android": null
+     },
+     "changes": [],
+     "change_count": 0,
+     "touched": []
+    }
+   ],
+   "next_at": 1795891260,
+   "pauses": {
+    "automatic": {
+     "state": "on"
+    },
+    "external": {
+     "state": "on"
+    }
+   },
+   "main": {
+    "sha": "0000000000000000000000000000000000000856",
+    "state": "success",
+    "failing": []
+   },
+   "building": null,
+   "build": null,
+   "request": null,
+   "last_request": null,
+   "failure": null
+  },
+  {
+   "id": "fleet",
+   "name": "Fleet",
+   "repo": "acme/website",
+   "cadence": "On each merge to its app",
+   "buildable": true,
+   "blocked": "",
+   "can_rebuild": false,
+   "error": "",
+   "platforms": [
+    {
+     "id": "ios",
+     "state": "current",
+     "known": true,
+     "waiting": 0,
+     "oldest_at": null,
+     "version": "1.4.0",
+     "build": 58,
+     "commit": "000000000000000000000000000000000000038f",
+     "at": 1795870276,
+     "testers": "not_checked"
+    },
+    {
+     "id": "android",
+     "state": "failed",
+     "known": true,
+     "waiting": 1,
+     "oldest_at": 1795869376,
+     "version": "1.4.0",
+     "build": 57,
+     "commit": "0000000000000000000000000000000000000386",
+     "at": 1795785476,
+     "testers": "play_internal"
+    }
+   ],
+   "head": "000000000000000000000000000000000000038f",
+   "read_at": 1795875476,
+   "waiting": [
+    {
+     "sha": "000000000000000000000000000000000000038f",
+     "pr": 911,
+     "title": "Show a cancelled run once",
+     "at": 1795869376,
+     "platforms": [
+      "android"
+     ],
+     "url": "http://forge:3000/acme/website/pulls/911"
+    }
+   ],
+   "waiting_count": 1,
+   "oldest_at": 1795869376,
+   "builds": [
+    {
+     "build": 58,
+     "version": "1.4.0",
+     "at": 1795870276,
+     "commit": "000000000000000000000000000000000000038f",
+     "platforms": {
+      "ios": 57
+     },
+     "changes": [
+      {
+       "sha": "000000000000000000000000000000000000038f",
+       "pr": 911,
+       "title": "Show a cancelled run once",
+       "at": 1795869376,
+       "platforms": [
+        "ios"
+       ],
+       "url": "http://forge:3000/acme/website/pulls/911"
+      }
+     ],
+     "change_count": 1,
+     "touched": [
+      "ios"
+     ]
+    },
+    {
+     "build": 57,
+     "version": "1.4.0",
+     "at": 1795785476,
+     "commit": "0000000000000000000000000000000000000386",
+     "platforms": {
+      "ios": null,
+      "android": null
+     },
+     "changes": [],
+     "change_count": 0,
+     "touched": []
+    }
+   ],
+   "next_at": null,
+   "pauses": {
+    "automatic": {
+     "state": "on"
+    }
+   },
+   "main": {
+    "sha": "000000000000000000000000000000000000038f",
+    "state": "success",
+    "failing": []
+   },
+   "building": null,
+   "build": null,
+   "request": null,
+   "last_request": null,
+   "failure": {
+    "run_id": 9002,
+    "url": "http://forge:3000/runs/9002",
+    "at": 1795870376,
+    "line": "Google Play refused the upload: sign-in expired (error 401)",
+    "platforms": [
+     "android"
+    ]
+   }
+  },
+  {
+   "id": "curator",
+   "name": "Curator",
+   "repo": null,
+   "cadence": "When its build number is raised",
+   "buildable": false,
+   "blocked": "Raise its build number in a pull request to build it.",
+   "can_rebuild": false,
+   "error": "",
+   "platforms": [
+    {
+     "id": "ios",
+     "state": "current",
+     "known": true,
+     "waiting": 0,
+     "oldest_at": null,
+     "version": "0.29.0",
+     "build": 53,
+     "commit": "0000000000000000000000000000000000000035",
+     "at": 1795695476,
+     "testers": "external"
+    },
+    {
+     "id": "android",
+     "state": "current",
+     "known": true,
+     "waiting": 0,
+     "oldest_at": null,
+     "version": "0.29.0",
+     "build": 53,
+     "commit": "0000000000000000000000000000000000000035",
+     "at": 1795696476,
+     "testers": "play_internal"
+    }
+   ],
+   "head": "0000000000000000000000000000000000000035",
+   "read_at": 1795875476,
+   "waiting": [],
+   "waiting_count": 0,
+   "oldest_at": null,
+   "builds": [
+    {
+     "build": 53,
+     "version": "0.29.0",
+     "at": 1795696476,
+     "commit": "0000000000000000000000000000000000000035",
+     "platforms": {
+      "ios": null,
+      "android": null
+     },
+     "changes": [],
+     "change_count": 0,
+     "touched": []
+    }
+   ],
+   "next_at": null,
+   "pauses": {
+    "external": {
+     "state": "on"
+    }
+   },
+   "main": null,
+   "building": null,
+   "build": null,
+   "request": null,
+   "last_request": null,
+   "failure": null
+  },
+  {
+   "id": "link",
+   "name": "Link",
+   "repo": null,
+   "cadence": "By hand",
+   "buildable": false,
+   "blocked": "Its release process is not connected.",
+   "can_rebuild": false,
+   "error": "",
+   "platforms": [
+    {
+     "id": "ios",
+     "state": "unknown",
+     "known": false,
+     "waiting": 0,
+     "oldest_at": null,
+     "testers": null
+    },
+    {
+     "id": "android",
+     "state": "unknown",
+     "known": false,
+     "waiting": 0,
+     "oldest_at": null,
+     "testers": null
+    }
+   ],
+   "head": "0000000000000000000000000000000000000007",
+   "read_at": 1795875476,
+   "waiting": [],
+   "waiting_count": 0,
+   "oldest_at": null,
+   "builds": [],
+   "next_at": null,
+   "pauses": {},
+   "main": null,
+   "building": null,
+   "build": null,
+   "request": null,
+   "last_request": null,
+   "failure": null
+  }
+ ]
+}

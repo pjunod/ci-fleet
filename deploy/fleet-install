@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""Install or upgrade ci-fleet across the fleet over SSH, from this checkout (docs/INSTALL.md).
+
+    deploy/fleet-install --collector operator@forge-host [options] HOST...
+    deploy/fleet-install --check --collector operator@forge-host HOST...
+    deploy/fleet-install --collector operator@forge-host --access-users operator --access-ca ca_key.pub \
+        --access-shared-key shared.pub --access-break-glass bg.pub HOST...
+    deploy/fleet-install --collector operator@forge-host --remove-access HOST...
+
+The collector is installed first (it makes the shared agent token), then the
+agent on every HOST; on an Incus runner host the agent also goes into each
+running runner guest. Each host needs python3 and passwordless sudo for the SSH
+user, except a Mac, where the agent is then installed as the user's LaunchAgent. --check changes nothing: it shows what each agent would report, whether
+sudo works and whether the host reaches the collector.
+
+Brokered SSH access (docs/OPERATIONS.md): with the four --access-* options each HOST's agent is installed with
+`install agent --access`, which configures its sshd. The public key files are checked here and copied
+(public halves only; a file holding a private key is refused) into the host's scratch checkout, which is
+removed after. --remove-access runs only `install agent --remove-access` on each HOST: the collector and
+the agents are left as they are. Both need passwordless sudo on the host (a Mac's user-mode install
+cannot manage sshd's root-owned files).
+Python 3.9 compatible (runs on macOS's system python3).
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import io
+import json
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+import tarfile
+
+ROOT = Path(__file__).resolve().parents[1]
+HOST_TIMEOUT = 1200  # one host, its guests included
+SHIP = ("cifleet", "ui", "deploy", "ci-fleet", "ci-fleetd", "ci-fleet-agent")
+
+
+def bundle() -> bytes:
+    """This checkout's runtime files as a tar stream."""
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode="w") as tar:
+        for name in SHIP:
+            tar.add(ROOT / name, arcname=name,
+                    filter=lambda info: None if "__pycache__" in info.name else info)
+    return data.getvalue()
+
+
+class Host:
+    def __init__(self, target: str, ssh: list):
+        self.target = target
+        self.ssh = ssh
+
+    @property
+    def address(self) -> str:
+        return self.target.rsplit("@", 1)[-1]
+
+    def run(self, script: str, stdin: bytes = b"", check: bool = True) -> str:
+        try:
+            result = subprocess.run(self.ssh + [self.target, "bash", "-c", shlex.quote(script)],
+                                    input=stdin, capture_output=True, timeout=HOST_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"{self.target}: no answer in {HOST_TIMEOUT} s")
+        out = result.stdout.decode(errors="replace") + result.stderr.decode(errors="replace")
+        if check and result.returncode:
+            raise RuntimeError(f"{self.target}: exit {result.returncode}\n{out.strip()}")
+        return out
+
+    def with_checkout(self, body: str, payload: bytes, check: bool = True) -> str:
+        """Run `body` with $d holding an unpacked copy of this checkout; $d is removed after."""
+        return self.run(PROLOGUE + 'tar -xf - -C "$d"\n' + body, payload, check)
+
+
+# A private scratch directory in the SSH user's home, removed on exit. Secrets
+# and config arrive as leading lines of stdin (read with `read`, which takes no
+# more than one line from a pipe), and the checkout as the tar stream after them.
+PROLOGUE = ('set -euo pipefail; d=$(mktemp -d "$HOME/.ci-fleet-install.XXXXXX"); '
+            'trap \'sudo -n rm -rf "$d" 2>/dev/null || rm -rf "$d"\' EXIT\n')
+
+
+def line_to(path: str) -> str:
+    return f'IFS= read -r line; (umask 077; printf "%s\\n" "$line" > "{path}"); unset line\n'
+
+
+# Each access key file arrives as one base64 line of stdin (a file may hold several key lines).
+ACCESS_FILES = (("access_ca", "--access-ca", "access-ca.pub"), ("access_shared_key", "--access-shared-key", "access-shared.pub"),
+                ("access_break_glass", "--access-break-glass", "access-break-glass.pub"))
+
+
+def public_key_file(path: str, option: str) -> bytes:
+    """A public key file's bytes, refused here when it is not one: a private key never leaves this machine."""
+    data = Path(path).expanduser().read_bytes()
+    text = data.decode(errors="replace")
+    lines = [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+    if "PRIVATE KEY" in text or not lines or any(len(line.split()) < 2 or not line.split()[0].startswith(
+            ("ssh-", "ecdsa-", "sk-")) for line in lines):
+        sys.exit(f"fleet-install: {option} {path} is not an OpenSSH public key file (give the .pub file)")
+    return data
+
+
+def access_steps(args) -> tuple:
+    """(stdin lines, shell steps, install flags) that carry the access options to a host."""
+    if args.remove_access:
+        return b"", "", " --remove-access"
+    if not args.access_users:
+        return b"", "", ""
+    pre, steps = b"", ""
+    flags = " --access --access-users " + shlex.quote(args.access_users)
+    for attr, option, name in ACCESS_FILES:
+        pre += base64.b64encode(public_key_file(getattr(args, attr), option)) + b"\n"
+        steps += (f'IFS= read -r line; python3 -c \'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.argv[1]))\' '
+                  f'"$line" > "$d/{name}"; unset line\n')
+        flags += f' {option} "$d/{name}"'
+    return pre, steps, flags
+
+
+def collector_config(args, host: Host) -> dict:
+    if not args.org:
+        raise SystemExit("fleet-install: supply --org when creating a collector configuration")
+    if args.hosts and args.listen in ("127.0.0.1", "localhost", "::1") and not args.collector_url:
+        raise SystemExit("fleet-install: specify --listen on a private network for remote runners or supply --collector-url")
+    if args.repo and (args.repo.count("/") != 1 or not args.repo.startswith(args.org + "/")
+                      or not args.repo.split("/")[1]):
+        raise SystemExit("fleet-install: use --repo ORG/NAME in the specified organization")
+    return {
+        "forge_url": args.forge_api,
+        "forge_public_url": args.forge_url or f"http://{host.address}:3000",
+        "org": args.org,
+        "repo": args.repo,
+        "repos": [name if "/" in name else f"{args.org}/{name}" for name in args.watch] or "auto",
+        "token_file": "$CREDENTIALS_DIRECTORY/forge.token",
+        "agent_token_file": "$CREDENTIALS_DIRECTORY/agent.token",
+        "listen": f"{args.listen}:{args.port}",
+        "db": "/var/lib/ci-fleet/ci-fleet.db",
+        "control_networks": ["127.0.0.0/8"] + args.control_network,
+    }
+
+
+CHECK = r'''
+echo "python  $(python3 -c 'import sys; print(".".join(map(str, sys.version_info[:3])))' 2>&1)"
+if sudo -n true 2>/dev/null; then echo "sudo    ok"
+elif [ "$(uname -s)" = Darwin ]; then echo "sudo    needs a password: the agent installs as this user's LaunchAgent"
+else echo "sudo    NEEDS A PASSWORD (passwordless sudo required)"; fi
+python3 "$d/deploy/operations-check" "$URL" || true
+
+as_root=$(sudo -n true 2>/dev/null && echo "sudo -n" || true)  # the agent runs as root
+$as_root python3 "$d/ci-fleet-agent" --config "$d/none.json" --discover > "$d/found.json"
+python3 - "$d/found.json" <<'EOF'
+import json, sys
+c = json.load(open(sys.argv[1]))
+print("agent  ", c["agent"], "host", c["host"], "role", c["role"])
+for problem in c.get("incomplete", []):
+    print("PROBLEM", problem)
+for r in c["runners"]:
+    print("runner ", r["name"], "(" + r["kind"] + ("" if r.get("watchdog", True) else ", not in the watchdog's list: no controls") + ")")
+EOF
+python3 -c 'import json,sys; c=json.load(open(sys.argv[1])); [print(c["incus_project"], r["vm"]) for r in c["runners"] if r["kind"] == "incus"]' "$d/found.json" |
+  while read -r project vm; do
+    echo "guest   $vm $($as_root incus info --project "$project" "$vm" </dev/null 2>/dev/null | awk '/^Status:/ {print $2; exit}')"
+  done
+
+if [ "$(uname -s)" = Linux ]; then
+  $as_root env PYTHONPATH="$d" python3 -m cifleet.owner_pin describe || true
+fi
+'''
+
+# A guarded owner reports through its own owner tunnel (a loopback URL in its agent
+# config): keep that URL rather than pass --collector, which `install` would refuse.
+GUARDED_COLLECTOR = r'''collector=(--collector @COLLECTOR_URL@)
+if $as_root python3 -c 'import json,sys; sys.exit(not json.load(open(sys.argv[1])).get("guarded_owner"))' \
+    /etc/ci-fleet/agent.json 2>/dev/null; then
+  collector=()
+  echo "guarded owner: keeps its collector $($as_root python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["collector"])' /etc/ci-fleet/agent.json)"
+fi
+'''
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("hosts", nargs="*", metavar="HOST", help="runner hosts, as ssh targets (user@address)")
+    parser.add_argument("--collector", required=True, help="ssh target of the collector host (beside the forge)")
+    parser.add_argument("--collector-url", help="URL agents report to (default http://<collector address>:PORT)")
+    parser.add_argument("--listen", default="127.0.0.1", help="collector bind address for new installations")
+    parser.add_argument("--port", type=int, default=8790)
+    parser.add_argument("--forge-token-file", help="an org owner's forge token (it lists the org's runners), "
+                        "for the collector's first install")
+    parser.add_argument("--lane-token-file", help="the lane bot's forge token for batch execution (docs/OPERATIONS.md "
+                        "\"Batches\"); /dev/stdin reads it from a pipe")
+    parser.add_argument("--collector-config", help="collector config to install (default: keep the host's, "
+                        "or generate one from --org/--repo/--watch/--forge-url/--control-network)")
+    parser.add_argument("--org", help="organization whose shared runners and queue to show "
+                        "(needed when creating a new collector config)")
+    parser.add_argument("--repo", help="home repository: holds the runner roster the drift check reads, "
+                        "and is always watched (optional, use ORG/NAME)")
+    parser.add_argument("--watch", action="append", default=[], metavar="REPO",
+                        help="watch only these repositories, besides --repo (repeatable; default: every "
+                        "repository in --org with Actions enabled, re-read every 10 minutes)")
+    parser.add_argument("--forge-api", default="http://127.0.0.1:3000", help="forge URL as the collector reaches it")
+    parser.add_argument("--forge-url", help="forge URL for links in the console (default http://<collector>:3000)")
+    parser.add_argument("--control-network", action="append", default=[], metavar="CIDR",
+                        help="network allowed to use controls, besides localhost (repeatable)")
+    parser.add_argument("--key", help="ssh identity file")
+    parser.add_argument("--ssh-option", action="append", default=[], metavar="OPT",
+                        help="extra ssh -o option, e.g. StrictHostKeyChecking=accept-new (repeatable)")
+    parser.add_argument("--no-guests", action="store_true", help="skip agents inside Incus runner guests")
+    parser.add_argument("--check", action="store_true", help="change nothing; report what would be installed")
+    access = parser.add_argument_group("brokered SSH access (docs/OPERATIONS.md)")
+    access.add_argument("--access-users", metavar="U1,U2", help="login users whose sshd access each HOST's agent "
+                        "manages; needs the three key files below")
+    access.add_argument("--access-ca", metavar="FILE", help="the coordinator CA's public key (the collector's "
+                        "/etc/ci-fleet/ssh-ca/ca_key.pub)")
+    access.add_argument("--access-shared-key", metavar="FILE", help="the shared deploy key's public half")
+    access.add_argument("--access-break-glass", metavar="FILE", help="the break-glass key's public half")
+    access.add_argument("--remove-access", action="store_true", help="only take brokered access out on each HOST "
+                        "(the shared key goes back; the break-glass key stays); the collector is not touched")
+    return parser
+
+
+def main(argv=None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    given = [a for a in ("access_users", "access_ca", "access_shared_key", "access_break_glass") if getattr(args, a)]
+    if given and len(given) != 4:
+        parser.error("--access-users, --access-ca, --access-shared-key and --access-break-glass go together")
+    if args.remove_access and (given or args.check):
+        parser.error("--remove-access takes no --access-* option and no --check")
+    access_pre, access_lines, access_flags = access_steps(args)
+
+    ssh = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15",
+           "-o", "ServerAliveCountMax=4"] + (["-i", args.key] if args.key else [])
+    for option in args.ssh_option:
+        ssh += ["-o", option]
+    collector = Host(args.collector, ssh)
+    address = collector.address if args.listen in ("0.0.0.0", "127.0.0.1") else args.listen
+    url = args.collector_url or f"http://{address}:{args.port}"
+    payload = bundle()
+    failures = []
+
+    if args.check:
+        for host in [collector] + [Host(target, ssh) for target in args.hosts]:
+            print(f"== {host.target}" + (" (collector)" if host is collector else ""))
+            try:
+                print(host.with_checkout(f"URL={shlex.quote(url)}\n" + CHECK, payload, check=False).rstrip())
+            except (OSError, RuntimeError) as error:
+                print("  ", error)
+        return 0
+
+    if args.remove_access:
+        for target in args.hosts:
+            print(f"== {target}: remove brokered access")
+            script = (PROLOGUE + 'tar -xf - -C "$d"\n'
+                      + 'sudo -n true 2>/dev/null || { echo "passwordless sudo required" >&2; exit 1; }\n'
+                      + 'sudo -n bash "$d/deploy/install" agent --remove-access\n')
+            try:
+                print(Host(target, ssh).run(script, payload).rstrip())
+            except RuntimeError as error:
+                print(error, file=sys.stderr)
+                failures.append(target)
+        if failures:
+            print("FAILED: " + " ".join(failures), file=sys.stderr)
+            return 1
+        return 0
+
+    # -- collector ---------------------------------------------------------------
+    print(f"== {collector.target}: collector")
+    pre = b""
+    steps = []
+    if args.forge_token_file:
+        token = Path(args.forge_token_file).expanduser().read_text().strip()
+        pre += (token + "\n").encode()
+        steps.append(line_to("$d/forge.token"))
+    if args.lane_token_file:
+        token = Path(args.lane_token_file).expanduser().read_text().strip()
+        if not token:
+            sys.exit("fleet-install: the lane token file is empty")
+        pre += (token + "\n").encode()
+        steps.append(line_to("$d/lane.token"))
+    config = None
+    if args.collector_config:
+        config = json.loads(Path(args.collector_config).read_text())
+    elif not collector.run("sudo -n test -s /etc/ci-fleet/collector.json && echo yes", check=False).strip() == "yes":
+        config = collector_config(args, collector)
+    if config is not None:
+        line = json.dumps(config)
+        pre += (line + "\n").encode()
+        steps.append(line_to("$d/collector.json"))
+    flags = (' --forge-token-file "$d/forge.token"' if args.forge_token_file else "") + \
+            (' --lane-token-file "$d/lane.token"' if args.lane_token_file else "") + \
+            (' "$d/collector.json"' if config is not None else "")
+    script = PROLOGUE + "".join(steps) + f'tar -xf - -C "$d"\nsudo -n bash "$d/deploy/install" collector{flags}\n'
+
+    try:
+        print(collector.run(script, pre + payload).rstrip())
+        agent_token = collector.run("sudo -n cat /etc/ci-fleet/agent.token").strip()
+    except RuntimeError as error:
+        print(error, file=sys.stderr)
+        return 1
+
+    # -- agents ------------------------------------------------------------------
+    for target in args.hosts:
+        host = Host(target, ssh)
+        print(f"== {target}: agent")
+        guests = "" if args.no_guests else ' $(command -v incus >/dev/null && echo --guests)'
+        script = (PROLOGUE + line_to("$d/agent.token") + access_lines + 'tar -xf - -C "$d"\n'
+                  + ('if sudo -n true 2>/dev/null; then as_root="sudo -n"; '
+                     'elif [ "$(uname -s)" = Darwin ]; then as_root=""; '  # a user LaunchAgent (deploy/install)
+                     'else echo "passwordless sudo required" >&2; exit 1; fi\n')
+                  + GUARDED_COLLECTOR.replace("@COLLECTOR_URL@", shlex.quote(url))
+                  + '$as_root bash "$d/deploy/install" agent ${collector[@]+"${collector[@]}"} --token-file "$d/agent.token"'
+                  + access_flags + guests + "\n")
+        try:
+            print(host.run(script, (agent_token + "\n").encode() + access_pre + payload).rstrip())
+        except RuntimeError as error:
+            print(error, file=sys.stderr)
+            failures.append(target)
+    print(f"\nconsole: {url}/")
+    if failures:
+        print("FAILED: " + " ".join(failures), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

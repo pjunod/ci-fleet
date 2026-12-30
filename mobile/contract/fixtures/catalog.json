@@ -1,0 +1,16 @@
+{
+ "revision": 0,
+ "source": {},
+ "jobs": {},
+ "images": {},
+ "removed": {},
+ "repos": [
+  "acme/api",
+  "acme/website"
+ ],
+ "repo": "acme/api",
+ "branch": "main",
+ "editable": false,
+ "edit_transport": true,
+ "edit_address": true
+}

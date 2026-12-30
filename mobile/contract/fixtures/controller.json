@@ -1,0 +1,29 @@
+{
+ "schema_version": 1,
+ "now": 1795875480,
+ "role": {
+  "state": "held",
+  "holder": {
+   "login": "sam",
+   "harness": "claude",
+   "session": "7f3a91c2-claude-session",
+   "effort": "E-BCB7774B8E"
+  },
+  "taken_at": 1795867680,
+  "heartbeat_at": 1795875240,
+  "heartbeat_due_at": 1795875540,
+  "lapses_at": 1795876140,
+  "held_for": 7800,
+  "timeout": 900,
+  "epoch": 1
+ },
+ "inbox": {
+  "pending": 1,
+  "queued": 1,
+  "latest_seq": 2
+ },
+ "limits": {
+  "holds": 64,
+  "requests": 32
+ }
+}
