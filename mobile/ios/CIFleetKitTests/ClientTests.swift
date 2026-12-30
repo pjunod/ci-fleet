@@ -32,7 +32,7 @@ final class EndpointTests: XCTestCase {
             XCTAssertEqual(try CollectorEndpoint(local).reach, .loopback, local)
         }
         // The collector's LAN, as its own operator transport lists it.
-        for lan in ["http://127.0.0.1:8080", "http://10.0.2.2:8792", "http://172.16.0.1", "http://172.31.255.254",
+        for lan in ["http://192.168.50.25:8080", "http://10.0.2.2:8792", "http://172.16.0.1", "http://172.31.255.254",
                     "http://[fd7a:115c:a1e0::1]:8080"] {
             let endpoint = try CollectorEndpoint(lan)
             XCTAssertEqual(endpoint.reach, .privateLAN, lan)

@@ -56,7 +56,7 @@ class EndpointTest {
             assertEquals(CollectorEndpoint.Reach.loopback, CollectorEndpoint.parse(local).reach, local)
         }
         // The collector's LAN, as its own operator transport lists it; the emulator's 10.0.2.2 is one such address.
-        for (lan in listOf("http://127.0.0.1:8080", "http://10.0.2.2:8792", "http://172.16.0.1", "http://172.31.255.254", "http://[fd7a:115c:a1e0::1]:8080")) {
+        for (lan in listOf("http://192.168.50.25:8080", "http://10.0.2.2:8792", "http://172.16.0.1", "http://172.31.255.254", "http://[fd7a:115c:a1e0::1]:8080")) {
             val endpoint = CollectorEndpoint.parse(lan)
             assertEquals(CollectorEndpoint.Reach.privateLAN, endpoint.reach, lan)
             assertTrue(endpoint.carriesToken, lan)
